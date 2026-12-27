@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honeycrisp</title>
+  <link rel="stylesheet" href="/src/styles/settings.css">
+</head>
+<body data-page="settings">
+
+  <main class="settings">
+    <div class="top">
+      <span class="eyebrow" data-t="makeItYours"></span>
+      <h1 class="heading" data-t="settings"></h1>
+    </div>
+
+    <div class="setting">
+      <span class="name" id="set-home" data-t="livesIn"></span>
+      <div class="col">
+        <fieldset class="choices" aria-labelledby="set-home">
+          <label class="choice hit"><input type="radio" name="home" value="bar"><span data-t="theTaskbar"></span></label>
+          <label class="choice hit"><input type="radio" name="home" value="tray"><span data-t="theTray"></span></label>
+        </fieldset>
+        <span class="help" data-t="livesInHelp"></span>
+      </div>
+    </div>
+
+    <div class="setting">
+      <span class="name" id="set-theme" data-t="theme"></span>
+      <fieldset class="choices" aria-labelledby="set-theme">
+        <label class="choice hit"><input type="radio" name="theme" value="light"><span data-t="inkPaper"></span></label>
+        <label class="choice hit"><input type="radio" name="theme" value="dark"><span data-t="inkParchment"></span></label>
+        <label class="choice hit"><input type="radio" name="theme" value="system"><span data-t="matchWindows"></span></label>
+      </fieldset>
+    </div>
+
+    <div class="setting">
+      <span class="name" id="set-ink" data-t="ink"></span>
+      <fieldset class="choices" aria-labelledby="set-ink">
+        <label class="choice hit"><input type="radio" name="accent" value="rose"><span class="swatch" aria-hidden="true" style="border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--ink-rose)"></span><span data-t="rose"></span></label>
+        <label class="choice hit"><input type="radio" name="accent" value="teal"><span class="swatch" aria-hidden="true" style="border-radius: 44% 56% 60% 40% / 54% 42% 58% 46%; background: var(--accent-a)"></span><span data-t="teal"></span></label>
+        <label class="choice hit"><input type="radio" name="accent" value="plum"><span class="swatch" aria-hidden="true" style="border-radius: 52% 48% 38% 62% / 58% 46% 54% 42%; background: var(--accent-b)"></span><span data-t="plum"></span></label>
+        <label class="choice hit"><input type="radio" name="accent" value="sepia"><span class="swatch" aria-hidden="true" style="border-radius: 40% 60% 54% 46% / 44% 52% 48% 56%; background: var(--accent-c)"></span><span data-t="sepia"></span></label>
+      </fieldset>
+    </div>
+
+    <div class="setting">
+      <span class="name" id="set-size" data-t="barSize"></span>
+      <fieldset class="choices" aria-labelledby="set-size">
+        <label class="choice hit"><input type="radio" name="barSize" value="s"><span data-t="small"></span></label>
+        <label class="choice hit"><input type="radio" name="barSize" value="m"><span data-t="medium"></span></label>
+        <label class="choice hit"><input type="radio" name="barSize" value="l"><span data-t="large"></span></label>
+      </fieldset>
+    </div>
+
+    <div class="setting">
+      <span class="name" id="set-view" data-t="barView"></span>
+      <fieldset class="choices" aria-labelledby="set-view">
+        <label class="choice hit"><input type="radio" name="barView" value="full"><span data-t="coverAndText"></span></label>
+        <label class="choice hit"><input type="radio" name="barView" value="cover"><span data-t="coverOnly"></span></label>
+      </fieldset>
+    </div>
+
+    <div class="setting">
+      <span class="name" id="set-buttons" data-t="hoverButtons"></span>
+      <fieldset class="choices" aria-labelledby="set-buttons">
+        <label class="choice hit"><input type="checkbox" data-button="previous"><span data-t="btnPrevious"></span></label>
+        <label class="choice hit"><input type="checkbox" data-button="play"><span data-t="btnPlay"></span></label>
+        <label class="choice hit"><input type="checkbox" data-button="next"><span data-t="btnNext"></span></label>
+        <label class="choice hit"><input type="checkbox" data-button="copyLink"><span data-t="copyLink"></span></label>
+      </fieldset>
+    </div>
+
+    <div class="setting">
+      <label class="name" for="language" data-t="language"></label>
+      <div>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="setting">
+      <span class="name" data-t="startup"></span>
+      <div class="col">
+        <label class="choice hit"><input type="checkbox" id="startup"><span data-t="startWithWindows"></span></label>
+        <span class="help" id="startup-note" role="status"></span>
+      </div>
+    </div>
+
+    <div class="end">
+      <div class="acts">
+        <button class="btn ghost" id="diagnostics"><span id="diagnostics-text" data-t="copyDiagnostics"></span></button>
+        <button class="link" id="sign-out" data-t="signOut" hidden></button>
+        <span class="spring"></span>
+        <button class="link" id="back" data-t="backToPlayer"></button>
+      </div>
+      <span class="help" data-t="diagnosticsHelp"></span>
+    </div>
+
+    <p class="version meta" id="version"></p>
+  </main>
+
+  <script type="module" src="/src/settings.ts"></script>
+</body>
+</html>

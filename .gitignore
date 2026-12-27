@@ -32,3 +32,15 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Wails
+.task
+.wails
+bin
+# The Go build embeds frontend/dist, so the folder has to exist in a fresh clone. The build
+# fills it; only the placeholder is kept. (Vite copies it back in from frontend/public.)
+frontend/dist/*
+!frontend/dist/.gitkeep
+frontend/bindings
+frontend/node_modules
+*.syso

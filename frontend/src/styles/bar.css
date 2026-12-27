@@ -1,0 +1,59 @@
+/* The bar: cover and song, sitting on the Windows taskbar. Its window is see-through, so the
+   taskbar shows behind it, and its ink follows the taskbar's theme rather than the app's. */
+@import "./base.css";
+
+html, body { background: transparent; }
+
+.bar {
+  --cover: 32px;
+  --text: 176px;
+  --title: 15px;
+  --sub: 13px;
+  --btn: 40px;
+  --icon: 20px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 100%;
+}
+
+.bar[data-size="s"] { --cover: 24px; --text: 132px; --title: 13px; --sub: 12px; --btn: 34px; --icon: 18px; }
+.bar[data-size="l"] { --cover: 38px; --text: 240px; --title: 16px; --sub: 14px; --btn: 44px; --icon: 22px; }
+
+.bar-hit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: calc(100% - 4px);
+  max-height: 48px;
+  padding: 0 10px 0 6px;
+}
+
+.bar .cover { width: var(--cover); height: var(--cover); }
+
+.bar-text { display: flex; flex-direction: column; width: var(--text); min-width: 0; }
+.bar-title { font-size: var(--title); font-weight: 500; line-height: 1.25; }
+.bar-sub { font-size: var(--sub); line-height: 1.25; color: var(--ink-mute); }
+
+.bar[data-view="cover"] .bar-hit { justify-content: center; width: 44px; padding: 0; }
+.bar[data-view="cover"] .bar-text { display: none; }
+
+/* Signed out or starting up: one line, as wide as it needs to be, and no controls. */
+.bar[data-state="idle"] .bar-text { width: auto; }
+.bar[data-state="idle"] .bar-ctl, .bar[data-state="idle"] .prog { display: none; }
+
+.bar-ctl { display: flex; align-items: center; opacity: 0; transition: opacity 0.2s; }
+.bar:hover .bar-ctl, .bar:focus-within .bar-ctl { opacity: 1; }
+.bar-ctl .ib { width: var(--btn); height: var(--btn); }
+.bar-ctl svg { width: var(--icon); height: var(--icon); }
+
+.bar .prog { position: absolute; left: 6px; bottom: 2px; width: calc(var(--cover) + 10px + var(--text)); height: 2px; background: var(--hairline); }
+.bar .prog::-webkit-progress-bar { background: transparent; }
+.bar[data-view="cover"] .prog { width: 32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-ctl { transition: none; }
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honeycrisp</title>
+  <link rel="stylesheet" href="/src/styles/panel.css">
+</head>
+<body data-page="panel" data-view="loading">
+
+  <!-- Starting up: the Apple Music page has not answered yet. -->
+  <main id="loading" class="view welcome">
+    <div class="bloom one" aria-hidden="true"></div>
+    <div class="bloom two" aria-hidden="true"></div>
+    <span class="eyebrow" data-t="oneMoment"></span>
+    <h1 class="heading" data-t="starting"></h1>
+    <p id="loading-note" data-t="startingBody" aria-live="polite"></p>
+  </main>
+
+  <!-- Signed out. -->
+  <main id="signin" class="view welcome" hidden>
+    <div class="bloom one" aria-hidden="true"></div>
+    <div class="bloom two" aria-hidden="true"></div>
+    <span class="eyebrow" data-t="beforeTheMusic"></span>
+    <h1 class="heading"><span data-t="signInTo"></span> <em>Apple Music</em></h1>
+    <p data-t="signInBody"></p>
+    <div class="act">
+      <button class="btn" id="sign-in"><span data-t="signIn"></span><span class="arrow" aria-hidden="true">→</span></button>
+    </div>
+    <p class="meta" data-t="subscription"></p>
+    <button class="link foot-link" data-act="settings" data-t="settings"></button>
+  </main>
+
+  <!-- Signed in: what is playing, then playlists, lyrics or search. -->
+  <main id="player" class="view player" hidden>
+    <header class="now">
+      <span id="now-cover"></span>
+      <div class="now-text">
+        <span class="eyebrow" id="now-state"></span>
+        <h1 class="now-title two-lines" id="now-title" data-role="title"></h1>
+        <p class="now-artist one-line" id="now-artist" data-role="artist"></p>
+        <p class="now-album meta one-line" id="now-album"></p>
+      </div>
+    </header>
+
+    <div class="position">
+      <input class="seek" id="seek" type="range" min="0" max="1" step="1" value="0" data-t-label="songPosition">
+      <div class="times meta"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="ib" data-act="previous" data-t-label="previous"></button>
+      <button class="ib play" data-act="toggle"><span class="wash wc" aria-hidden="true"></span><span class="icon"></span></button>
+      <button class="ib" data-act="next" data-t-label="next"></button>
+    </div>
+
+    <nav class="tabs" data-t-label="panelViews">
+      <button class="tab hit" data-tab="playlists" data-t="playlists" aria-pressed="true"></button>
+      <button class="tab hit" data-tab="lyrics" data-t="lyrics" aria-pressed="false"></button>
+      <button class="tab hit" data-tab="search" data-t="search" aria-pressed="false"></button>
+    </nav>
+
+    <div class="body" id="body">
+      <section id="tab-playlists">
+        <div class="pick" id="pick" hidden>
+          <select id="playlist" data-t-label="playlist"></select>
+          <span class="meta" id="playlist-meta"></span>
+        </div>
+        <div class="list" id="tracks"></div>
+      </section>
+
+      <section id="tab-lyrics" hidden>
+        <div class="lines" id="lines"></div>
+      </section>
+
+      <section id="tab-search" hidden>
+        <div class="search">
+          <input id="search" type="search" data-role="search" autocomplete="off" spellcheck="false" maxlength="100" data-t-label="searchLabel" data-t-placeholder="searchPlaceholder">
+        </div>
+        <div id="results" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <span id="volume-icon"></span>
+      <input id="volume" type="range" min="0" max="100" value="100" data-t-label="volume">
+      <span class="meta" id="volume-text">100</span>
+      <span class="spring"></span>
+      <button class="link" data-act="settings" data-t="settings"></button>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/panel.ts"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* Colours, type and spacing for every Honeycrisp window. The values are the Ink and Agency
+   design tokens; a window picks its theme and ink with data-theme and data-accent on <html>. */
+:root {
+  color-scheme: light;
+  --paper: #faf6ef;
+  --paper-warm: #f4ecdd;
+  --paper-deep: #ede3cf;
+  --paper-edge: #d8c9ad;
+  --ink: #1a1614;
+  --ink-soft: #3a322c;
+  --ink-mute: #6b625a;
+  --ink-faint: #776e65;
+  --ink-rose: #cb0162;
+  --ink-teal: #1a5b6e;
+  --ink-teal-soft: #3d8a9f;
+  --ink-plum: #6b3a6e;
+  --ink-sepia: #8a5a3c;
+  --ink-ochre: #c48a1e;
+  --accent: #cb0162;
+  --on-accent: #faf6ef;
+  --link: #cb0162;
+  --link-hover: #8f0044;
+  --accent-a: #1a5b6e;
+  --accent-b: #6b3a6e;
+  --accent-c: #8a5a3c;
+  --hairline: rgba(26, 22, 20, 0.1);
+  --wash-hover: rgba(26, 22, 20, 0.05);
+  --selection: rgba(203, 1, 98, 0.22);
+  --danger: #8f0044;
+  --blend: multiply;
+
+  --font-serif: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --space-gutter: 40px;
+  --space-focus-offset: 3px;
+  --radius-hairline: 2px;
+  --radius-image: 6px;
+  --opacity-tag: 0.25;
+  --opacity-underline: 0.3;
+  --opacity-button: 0.92;
+  --ease-ink: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1a1614;
+  --paper-warm: #241c19;
+  --paper-deep: #2a211c;
+  --paper-edge: #3a2d26;
+  --ink: #f4ecdd;
+  --ink-soft: #ddd1bb;
+  --ink-mute: #a89e8f;
+  --ink-faint: #948b7d;
+  --accent: #e24a8a;
+  --on-accent: #1a1614;
+  --link: #e24a8a;
+  --link-hover: #ef7fac;
+  --accent-a: #5ba3b8;
+  --accent-b: #b183b5;
+  --accent-c: #b8875f;
+  --hairline: rgba(244, 236, 221, 0.12);
+  --wash-hover: rgba(244, 236, 221, 0.05);
+  --selection: rgba(226, 74, 138, 0.28);
+  --danger: #e8659a;
+  --blend: screen;
+}
+
+[data-accent="teal"] { --accent: var(--accent-a); --link: var(--accent-a); --link-hover: var(--accent-a); }
+[data-accent="plum"] { --accent: var(--accent-b); --link: var(--accent-b); --link-hover: var(--accent-b); }
+[data-accent="sepia"] { --accent: var(--accent-c); --link: var(--accent-c); --link-hover: var(--accent-c); }
