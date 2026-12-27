@@ -43,21 +43,22 @@ Then clone, build and run:
 ```powershell
 git clone https://github.com/risadams/honeycrisp.git
 cd honeycrisp
-.\run-dev.ps1
+.\run.ps1
 ```
 
-The script installs the frontend's packages, builds `bin\honeycrisp.exe` and starts it. An
-apple appears by the clock, and the taskbar says "Sign in to Apple Music". Click it, then
-choose **Sign in**.
+The script installs the frontend's packages, builds the release version as
+`bin\honeycrisp.exe`, starts it and ends. An apple appears by the clock, and the taskbar says
+"Sign in to Apple Music". Click it, then choose **Sign in**. To stop Honeycrisp, right-click
+the apple and choose **Quit Honeycrisp**.
 
 If PowerShell refuses to run scripts on your machine, start it this way:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run-dev.ps1
+powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-If you don't have an Apple Music subscription, `.\run-dev.ps1 -Preview` skips sign-in. Search
-works, and songs play as 30-second previews.
+If you don't have an Apple Music subscription, `.\run-dev.ps1 -Preview` runs a test build that
+skips sign-in. Search works, and songs play as 30-second previews.
 
 ## Usage
 
@@ -159,8 +160,9 @@ Settings talk only to Go.
 
 ## Development
 
-`run-dev.ps1` is the way in. It asks a running Honeycrisp to quit first, because only one
-copy runs at a time.
+`run-dev.ps1` is the way in. Its build keeps a console open, so the log shows in the window
+you started it from. It asks a running Honeycrisp to quit first, because only one copy runs
+at a time.
 
 | Command | What it does |
 | :--- | :--- |
@@ -183,11 +185,14 @@ SELFTEST tray-mode "the bar left the taskbar"
 SELFTEST PASS
 ```
 
-For a release build, which has no console window:
+`.\run.ps1` makes the release build, which has no console window, and starts it. To make
+that build without starting it:
 
 ```powershell
 wails3 build
 ```
+
+Both scripts build to `bin\honeycrisp.exe`, so each replaces the other's build.
 
 To redraw the icons after you change `branding/icons.mjs` (needs
 [ImageMagick](https://imagemagick.org/)):
@@ -201,9 +206,9 @@ wails3 task icons
 As of 0.1.0, the end-to-end test covers startup, search, preview playback, the bar's place on
 the taskbar, pausing from the bar, the theme setting and tray-only mode.
 
-Sign-in has been checked by hand with a real account. Playlists, lyrics and full-length
-playback haven't been confirmed. Neither have dragging the bar, scrolling over it for volume,
-and the panel closing when you click elsewhere.
+Sign-in and full-length playback have been checked by hand with a real account. Playlists
+and lyrics haven't been confirmed. Neither have dragging the bar, scrolling over it for
+volume, and the panel closing when you click elsewhere.
 
 There's no installer and no automatic update.
 
