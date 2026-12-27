@@ -1,0 +1,242 @@
+/* What every Honeycrisp window shares: the fonts, a reset, and the small parts (icon buttons,
+   covers, tags, links, the progress line) that appear in more than one of them. */
+@import "@fontsource-variable/fraunces/opsz.css";
+@import "@fontsource-variable/fraunces/opsz-italic.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource/caveat/latin-400.css";
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+
+::selection { background: var(--selection); }
+
+[hidden] { display: none !important; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:disabled { cursor: default; opacity: 0.45; }
+
+input, select { font: inherit; color: inherit; }
+
+input::placeholder { color: var(--ink-mute); opacity: 1; }
+
+input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); margin: 0; }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: var(--space-focus-offset);
+  border-radius: var(--radius-hairline);
+}
+
+/* The filters that give the washes their uneven, painted edge live in one hidden <svg>. */
+.filters { position: absolute; width: 0; height: 0; }
+
+.wc { filter: url(#wc-edge); }
+
+/* ----- type ----- */
+
+.eyebrow {
+  display: inline-block;
+  margin: 0 0 4px;
+  font-family: var(--font-hand);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent-a);
+  transform: rotate(-1.5deg);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: 36px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.heading em { color: var(--link); font-style: italic; }
+
+.quiet { margin: 0; font-style: italic; line-height: 1.55; color: var(--ink-mute); }
+
+.one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ----- parts ----- */
+
+/* A round button that holds one icon. */
+.ib {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.ib:focus-visible { border-radius: 50%; }
+
+.hit { border-radius: var(--radius-image); }
+
+.ib:hover:not(:disabled), .hit:hover:not(:disabled) { background: var(--wash-hover); }
+
+/* A cover. Three washes stand in until the artwork arrives, and stay if it never does. */
+.cover {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-image);
+  background: var(--paper-deep);
+}
+
+.cover i { position: absolute; display: block; opacity: 0.9; mix-blend-mode: var(--blend); }
+.cover i:nth-child(1) { inset: -12% 38% 22% -12%; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--c1, var(--ink-rose)); }
+.cover i:nth-child(2) { inset: 36% -14% -14% 30%; border-radius: 40% 60% 45% 55% / 50% 45% 55% 50%; background: var(--c2, var(--ink-teal)); }
+.cover i:nth-child(3) { left: 56%; top: 10%; width: 26%; height: 26%; border-radius: 50%; background: var(--c3, var(--ink-ochre)); }
+.cover.lg i { filter: url(#wc-edge); }
+.cover.blank i:nth-child(n + 2) { display: none; }
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.cover.has-art img { opacity: 1; }
+
+/* A label on a wash of ink. */
+.tag {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 40% 60% 45% 55% / 50% 45% 55% 50%;
+  background: var(--ink-rose);
+  opacity: var(--opacity-tag);
+  filter: url(#wc-edge);
+}
+
+.tag.teal::before { background: var(--accent-a); }
+.tag.plum::before { background: var(--accent-b); }
+
+/* A link, or a button that reads as one. */
+.link {
+  padding: 0;
+  color: var(--link);
+  text-decoration: none;
+  background-image: linear-gradient(to right, var(--link), var(--link));
+  background-position: 0 92%;
+  background-repeat: no-repeat;
+  background-size: 100% 2px;
+  transition: background-size 0.3s, color 0.3s;
+}
+
+.link:hover:not(:disabled), .link:focus-visible {
+  color: var(--link-hover);
+  background-image: linear-gradient(90deg, var(--selection), var(--selection));
+  background-size: 100% 50%;
+}
+
+/* The one painted button. */
+.btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 30px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--on-accent);
+  transition: transform 0.3s var(--ease-ink);
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 45% 55% 50% 50% / 55% 45%;
+  background: var(--accent);
+  opacity: var(--opacity-button);
+  filter: url(#wc-edge);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.btn:hover { transform: translateY(-1px); }
+.btn:hover::before { opacity: 1; transform: scale(1.03); }
+.btn .arrow { font-family: var(--font-hand); font-size: 24px; line-height: 1; }
+
+.btn.ghost { color: var(--ink); }
+.btn.ghost::before { background: none; border: 1.5px solid var(--ink); opacity: 1; }
+.btn.ghost:hover::before { background: var(--wash-hover); }
+
+/* How far through the song. */
+.prog {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+
+.prog::-webkit-progress-bar { background: var(--paper-deep); }
+.prog::-webkit-progress-value { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn::before, .link, .cover img { transition: none; }
+  .btn:hover, .btn:hover::before { transform: none; }
+}

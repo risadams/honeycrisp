@@ -1,0 +1,178 @@
+/* The panel: the flyout that opens from the bar or the tray icon. */
+@import "./base.css";
+
+body { border: 1px solid var(--paper-edge); }
+
+.view { height: 100%; }
+
+/* ----- signed in ----- */
+
+.player { display: flex; flex-direction: column; }
+
+.now { display: flex; gap: 16px; padding: 20px 20px 0; }
+.now .cover { width: 92px; height: 92px; }
+.now-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex-grow: 1; }
+.now-text .eyebrow { font-size: 22px; margin: 0 0 6px; }
+.now-title { max-width: 100%; margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+.now-artist { max-width: 100%; margin: 4px 0 0; color: var(--ink-soft); }
+.now-album { max-width: 100%; margin: 6px 0 0; }
+.two-lines { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.position { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px 0; }
+.times { display: flex; justify-content: space-between; }
+
+/* The position line is a slider, so it can be dragged and reached from the keyboard, drawn
+   to look like the plain progress line of the design. */
+.seek {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 16px;
+  margin: -6px 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--paper-deep) var(--done, 0%));
+}
+
+.seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.seek:hover::-webkit-slider-thumb, .seek:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.seek:disabled { cursor: default; }
+.seek:disabled::-webkit-slider-thumb { opacity: 0; }
+
+.controls { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 2px 20px 0; }
+.play { position: relative; width: 52px; height: 52px; color: var(--on-accent); }
+.play:hover:not(:disabled) { background: none; }
+.play .wash { position: absolute; inset: 0; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--accent); opacity: var(--opacity-button); }
+.play:hover .wash { opacity: 1; }
+.play .icon { position: relative; display: flex; }
+
+.tabs { display: flex; gap: 4px; padding: 6px 12px 0; border-bottom: 1px dashed var(--hairline); }
+.tab { position: relative; height: 44px; padding: 0 10px; font-weight: 500; color: var(--ink-mute); }
+.tab[aria-pressed="true"] { color: var(--ink); }
+.tab[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 5px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--ink-rose);
+  opacity: 0.6;
+  filter: url(#wc-edge);
+}
+
+.body { flex-grow: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 8px 12px; }
+
+.pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 2px 4px; }
+.pick select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 18px;
+  font-weight: 500;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-image);
+  cursor: pointer;
+}
+.pick select option { background: var(--paper); color: var(--ink); }
+.pick .meta { flex: none; }
+
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 5px 8px; }
+.list .row { border-radius: 0; border-bottom: 1px dashed var(--hairline); }
+.row .cover { width: 36px; height: 36px; }
+.row-text { display: flex; flex-direction: column; min-width: 0; flex-grow: 1; }
+.row-title { font-weight: 500; }
+.row-sub { font-size: 14px; color: var(--ink-mute); }
+.row[aria-current="true"] .row-title { color: var(--link); }
+.row .dot { flex: none; width: 9px; height: 9px; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--accent); }
+.row.plain { min-height: 44px; font-weight: 500; }
+
+.lines { display: flex; flex-direction: column; padding: 0 8px; }
+.line { width: 100%; min-height: 44px; padding: 6px 4px; font-size: 17px; line-height: 1.25; color: var(--ink-soft); }
+.line.past { color: var(--ink-faint); }
+.line[aria-current="true"] { font-size: 22px; font-weight: 500; color: var(--ink); }
+.line span { position: relative; }
+.line[aria-current="true"] span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--ink-rose);
+  opacity: var(--opacity-underline);
+  filter: url(#wc-edge);
+}
+.line.still { cursor: default; }
+.line.still:hover { background: none; }
+
+.search { padding: 0 8px; }
+.search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: var(--paper-warm);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-image);
+  user-select: text;
+  cursor: text;
+}
+.group { padding: 6px 8px 0; }
+
+.note { padding: 24px 12px; }
+.note .link { margin-top: 12px; font-style: normal; }
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: 52px;
+  padding: 0 20px;
+  background: var(--paper-warm);
+  border-top: 1px solid var(--paper-edge);
+}
+.foot svg { color: var(--ink-mute); flex: none; }
+.foot input[type="range"] { width: 120px; height: 44px; }
+.foot .meta { min-width: 24px; }
+.foot .spring { flex-grow: 1; }
+
+/* ----- signed out, and starting up ----- */
+
+.welcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 40px 36px;
+  overflow: hidden;
+}
+.welcome > * { position: relative; margin: 0; }
+.welcome .bloom { position: absolute; filter: blur(60px); mix-blend-mode: var(--blend); }
+.welcome .bloom.one { left: 190px; top: -70px; width: 300px; height: 280px; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--ink-rose); opacity: 0.45; }
+.welcome .bloom.two { left: -90px; bottom: -80px; width: 280px; height: 260px; border-radius: 52% 48% 38% 62% / 58% 46% 54% 42%; background: var(--ink-teal-soft); opacity: 0.4; }
+.welcome p { line-height: 1.55; color: var(--ink-soft); }
+.welcome .act { padding: 8px 0 4px; }
+.welcome .foot-link { position: absolute; left: 36px; bottom: 20px; }

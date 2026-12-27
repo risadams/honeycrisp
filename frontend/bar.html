@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honeycrisp</title>
+  <link rel="stylesheet" href="/src/styles/bar.css">
+</head>
+<body data-page="bar">
+
+  <div class="bar" id="bar" data-size="m" data-view="full" data-state="idle">
+    <button class="bar-hit hit" id="hit" data-act="panel" aria-expanded="false">
+      <span id="bar-cover"></span>
+      <span class="bar-text">
+        <span class="bar-title one-line" id="title" data-role="title"></span>
+        <span class="bar-sub one-line" id="sub" data-role="artist"></span>
+      </span>
+    </button>
+    <span class="bar-ctl">
+      <button class="ib" data-act="previous" data-t-label="previous"></button>
+      <button class="ib" data-act="toggle"></button>
+      <button class="ib" data-act="next" data-t-label="next"></button>
+      <button class="ib" data-act="link" data-t-label="copyLink"></button>
+    </span>
+    <progress class="prog" id="prog" max="1" value="0" data-t-label="songPosition"></progress>
+  </div>
+
+  <script type="module" src="/src/bar.ts"></script>
+</body>
+</html>
