@@ -111,6 +111,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 .ib:hover:not(:disabled), .hit:hover:not(:disabled) { background: var(--wash-hover); }
 
+/* A heart is an outline until its song is a favorite, then it is filled in. */
+[aria-pressed="true"] > svg[data-icon="heart"] { fill: currentColor; color: var(--accent); }
+
 /* A cover. Three washes stand in until the artwork arrives, and stay if it never does. */
 .cover {
   position: relative;
@@ -215,6 +218,8 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .btn:hover { transform: translateY(-1px); }
 .btn:hover::before { opacity: 1; transform: scale(1.03); }
 .btn .arrow { font-family: var(--font-hand); font-size: 24px; line-height: 1; }
+
+.btn.sm { padding: 11px 26px; font-size: 16px; }
 
 .btn.ghost { color: var(--ink); }
 .btn.ghost::before { background: none; border: 1.5px solid var(--ink); opacity: 1; }

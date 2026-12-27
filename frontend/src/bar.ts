@@ -1,7 +1,7 @@
 // The bar: cover and song on the taskbar, with controls that appear under the pointer.
 
 import { Player, Shell } from "../bindings/github.com/risadams/honeycrisp";
-import { cover, position, setCover, setIcon, start, type State } from "./app";
+import { cover, position, setCover, setHeart, setIcon, start, type State } from "./app";
 import { t } from "./i18n";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -46,7 +46,9 @@ function render(next: State): void {
   const toggle = button("toggle");
   toggle.setAttribute("aria-label", next.playing ? t("pause") : t("play"));
   setIcon(toggle, next.playing ? "pause" : "play");
-  for (const act of ["previous", "toggle", "next", "link"]) button(act).disabled = !item;
+  // The heart shows what Apple last said, except in the moment after it is pressed.
+  if (!hearting) setHeart(button("favorite"), next.favorite, next.favorite ? t("removeFavorite") : t("addFavorite"));
+  for (const act of ["previous", "toggle", "next", "favorite", "link"]) button(act).disabled = !item;
 
   tick();
 }
@@ -100,12 +102,31 @@ bar.addEventListener(
         return void Player.Toggle();
       case "next":
         return void Player.Next();
+      case "favorite":
+        return void toggleFavorite(el);
       case "link":
         return void copyLink(el);
     }
   },
   true,
 );
+
+// Pressing the heart fills or empties it at once; Apple's answer then settles it.
+let hearting = false;
+
+async function toggleFavorite(el: HTMLElement): Promise<void> {
+  if (hearting || !state?.item) return;
+  hearting = true;
+  const on = !state.favorite;
+  setHeart(el, on, on ? t("removeFavorite") : t("addFavorite"));
+  try {
+    await Player.ToggleFavorite();
+  } catch {
+    // Apple said no: the heart goes back to what it was.
+  }
+  hearting = false;
+  if (state) render(state);
+}
 
 async function copyLink(el: HTMLElement): Promise<void> {
   if (!(await Player.CopyLink())) return;
@@ -161,6 +182,7 @@ start({
     button("previous").hidden = !s.buttons.previous;
     button("toggle").hidden = !s.buttons.play;
     button("next").hidden = !s.buttons.next;
+    button("favorite").hidden = !s.buttons.favorite;
     button("link").hidden = !s.buttons.copyLink;
   },
 });

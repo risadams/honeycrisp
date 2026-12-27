@@ -24,8 +24,9 @@
 
 .PARAMETER SelfTest
     Run the end-to-end check instead of the app: it starts everything off screen and muted,
-    searches from the panel, plays a preview, pauses from the bar and changes settings, then
-    exits with 0 if every step passed. Needs the network but no account, and leaves your own
+    searches from the panel, plays a preview, pauses from the bar, opens an album from
+    Discover, plays it shuffled and in order, and changes settings, then exits with 0 if
+    every step passed. Needs the network but no account, and leaves your own
     settings and sign-in alone.
 
 .PARAMETER Test

@@ -79,6 +79,9 @@ func (p *Player) do(ctx context.Context, name string, arg any) {
 	p.desk.eng.Do(name, arg)
 }
 
+// SetShuffle turns shuffled play on or off for what is queued and for what is played next.
+func (p *Player) SetShuffle(ctx context.Context, on bool) { p.do(ctx, "shuffle", on) }
+
 // Playlists lists the playlists in the listener's library.
 func (p *Player) Playlists(ctx context.Context) ([]engine.Playlist, error) {
 	out := []engine.Playlist{}
@@ -90,20 +93,40 @@ func (p *Player) Playlists(ctx context.Context) ([]engine.Playlist, error) {
 	}
 	for i := range out {
 		out[i].Artwork = engine.CleanURL(out[i].Artwork)
+		if !addedPattern.MatchString(out[i].Added) {
+			out[i].Added = ""
+		}
 	}
 	return out, nil
 }
 
-// Tracks lists the songs of one playlist.
-func (p *Player) Tracks(ctx context.Context, playlistID string) ([]engine.Track, error) {
+// A date as Apple writes it, such as 2024-03-09T18:20:00Z. Only the day is checked.
+var addedPattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9:.Z+-]{0,20})?$`)
+
+var (
+	errNotListable = errors.New("that cannot be listed")
+	errNotPlayable = errors.New("that cannot be played")
+	errNotAnOrder  = errors.New("that is not an order")
+)
+
+// checkKind turns away a kind whose songs cannot be listed.
+func checkKind(kind string) error {
+	if !engine.Listable(kind) {
+		return errNotListable
+	}
+	return nil
+}
+
+// Tracks lists the songs of a playlist or an album. kind is one of the engine's kinds.
+func (p *Player) Tracks(ctx context.Context, kind, id string) ([]engine.Track, error) {
 	out := []engine.Track{}
 	if callerIsPlayer(ctx) {
 		return out, errNotAllowed
 	}
-	if err := checkID(playlistID); err != nil {
+	if err := errors.Join(checkKind(kind), checkID(id)); err != nil {
 		return out, err
 	}
-	if err := p.desk.eng.Call(ctx, "tracks", map[string]any{"playlistId": playlistID}, &out); err != nil {
+	if err := p.desk.eng.Call(ctx, "tracks", map[string]any{"kind": kind, "id": id}, &out); err != nil {
 		return []engine.Track{}, err
 	}
 	for i := range out {
@@ -112,18 +135,136 @@ func (p *Player) Tracks(ctx context.Context, playlistID string) ([]engine.Track,
 	return out, nil
 }
 
-// PlayPlaylist plays a playlist from the song at index.
-func (p *Player) PlayPlaylist(ctx context.Context, playlistID string, index int) error {
+// Count says how many songs a playlist or an album holds, or -1 when Apple does not say.
+func (p *Player) Count(ctx context.Context, kind, id string) (int, error) {
+	if callerIsPlayer(ctx) {
+		return -1, errNotAllowed
+	}
+	if err := errors.Join(checkKind(kind), checkID(id)); err != nil {
+		return -1, err
+	}
+	n := -1
+	if err := p.desk.eng.Call(ctx, "count", map[string]any{"kind": kind, "id": id}, &n); err != nil {
+		return -1, err
+	}
+	if n < -1 || n > 1_000_000 {
+		n = -1
+	}
+	return n, nil
+}
+
+// The orders PlayItem can be asked for.
+const (
+	OrderKeep    = ""        // leave shuffle as it is
+	OrderInOrder = "inOrder" // first song to last
+	OrderShuffle = "shuffle"
+)
+
+// PlayItem plays a playlist, an album or a station. index is the song to start from, or -1
+// for the start. order is one of the Order values. name is what to call it while it plays.
+func (p *Player) PlayItem(ctx context.Context, kind, id string, index int, order, name string) error {
 	if callerIsPlayer(ctx) {
 		return errNotAllowed
 	}
-	if err := checkID(playlistID); err != nil {
+	if !engine.Playable(kind) {
+		return errNotPlayable
+	}
+	if err := checkID(id); err != nil {
 		return err
 	}
-	if index < 0 || index > 5000 {
-		index = 0
+	if index < 0 || index > 5000 || kind == engine.KindStation {
+		index = -1
 	}
-	return p.desk.eng.Call(ctx, "playPlaylist", map[string]any{"playlistId": playlistID, "index": index}, nil)
+	args := map[string]any{"kind": kind, "id": id, "index": index, "name": clipRunes(strings.TrimSpace(name), 100)}
+	switch order {
+	case OrderInOrder:
+		args["shuffle"] = false
+	case OrderShuffle:
+		args["shuffle"] = true
+	case OrderKeep:
+	default:
+		return errNotAnOrder
+	}
+	return p.desk.eng.Call(ctx, "playItem", args, nil)
+}
+
+// Discover returns what Apple suggests: the listener's station and shelves of albums and
+// playlists. Parts that could not be fetched are left out.
+func (p *Player) Discover(ctx context.Context) (engine.Discover, error) {
+	out := engine.Discover{Shelves: []engine.Shelf{}}
+	if callerIsPlayer(ctx) {
+		return out, errNotAllowed
+	}
+	var found engine.Discover
+	if err := p.desk.eng.Call(ctx, "discover", nil, &found); err != nil {
+		return out, err
+	}
+	engine.CleanDiscover(&found)
+	return found, nil
+}
+
+// Favorites says which of these songs are favorites. The answer is keyed by song id and
+// leaves out any song Apple gave no answer for.
+func (p *Player) Favorites(ctx context.Context, tracks []engine.TrackRef) (map[string]bool, error) {
+	out := map[string]bool{}
+	if callerIsPlayer(ctx) {
+		return out, errNotAllowed
+	}
+	asked := make([]engine.TrackRef, 0, len(tracks))
+	for _, t := range tracks {
+		if len(asked) == 1000 {
+			break
+		}
+		if checkID(t.ID) != nil || (t.CatalogID != "" && checkID(t.CatalogID) != nil) {
+			continue
+		}
+		asked = append(asked, t)
+	}
+	if len(asked) == 0 {
+		return out, nil
+	}
+	found := map[string]bool{}
+	if err := p.desk.eng.Call(ctx, "favorites", map[string]any{"tracks": asked}, &found); err != nil {
+		return out, err
+	}
+	for _, t := range asked {
+		if v, ok := found[t.ID]; ok {
+			out[t.ID] = v
+		}
+	}
+	return out, nil
+}
+
+// SetFavorite adds a song to the listener's favorites in Apple Music, or takes it out. It
+// returns what the song is now.
+func (p *Player) SetFavorite(ctx context.Context, id, catalogID string, on bool) (bool, error) {
+	if callerIsPlayer(ctx) {
+		return false, errNotAllowed
+	}
+	if err := checkID(id); err != nil {
+		return false, err
+	}
+	if catalogID != "" {
+		if err := checkID(catalogID); err != nil {
+			return false, err
+		}
+	}
+	var now bool
+	err := p.desk.eng.Call(ctx, "setFavorite", map[string]any{"id": id, "catalogId": catalogID, "on": on}, &now)
+	return now, err
+}
+
+// ToggleFavorite flips whether the song that is playing is a favorite, and returns what it
+// is now.
+func (p *Player) ToggleFavorite(ctx context.Context) (bool, error) {
+	if callerIsPlayer(ctx) {
+		return false, errNotAllowed
+	}
+	s := p.desk.eng.State()
+	if s.Item == nil {
+		return false, errors.New("nothing is playing")
+	}
+	return p.SetFavorite(ctx, s.Item.ID, s.Item.CatalogID, !s.Favorite)
 }
 
 // Search looks a term up in the Apple Music catalogue.
