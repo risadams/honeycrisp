@@ -1,0 +1,2202 @@
+/**
+ * Honeycrisp's docs, set as liner notes: paper and ink from the Ink and Agency system, a menu
+ * that is a numbered track list, and a dock along the bottom edge that shows what you're
+ * reading, the way the app sits on the taskbar. The four sound bars from the icon mark whatever
+ * is current.
+ *
+ * The fonts ship with the site, so a visitor's browser never asks anyone else for them.
+ *
+ * The layout changes at 997 (the menu folds into the header, as Docusaurus has it), at 1180 (the
+ * list of what's on a page moves above it) and at 700 (the dock keeps only its buttons).
+ */
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/caveat/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
+/* ─── Colours and type ──────────────────────────────── */
+:root {
+  color-scheme: light;
+  --paper: #faf6ef;
+  --paper-warm: #f4ecdd;
+  --paper-deep: #ede3cf;
+  --paper-edge: #d8c9ad;
+  --ink: #1a1614;
+  --ink-soft: #3a322c;
+  --ink-mute: #6b625a;
+  --ink-faint: #776e65;
+  --ink-rose: #cb0162;
+  --ink-teal: #1a5b6e;
+  --ink-ochre: #c48a1e;
+  --ink-plum: #6b3a6e;
+  --accent: #cb0162;
+  --on-accent: #faf6ef;
+  --link: #cb0162;
+  --link-hover: #8f0044;
+  --accent-a: #1a5b6e;
+  --accent-b: #6b3a6e;
+  --hairline: rgba(26, 22, 20, 0.14);
+  --wash-hover: rgba(26, 22, 20, 0.05);
+  --selection: rgba(203, 1, 98, 0.22);
+  --highlight: rgba(196, 138, 30, 0.28);
+  --success: #4d7c43;
+  --warning: #8a5c00;
+  --danger: #8f0044;
+  --code-bg: #2a2220;
+  --code-text: #f0e6d2;
+  --blend: multiply;
+
+  /* Keep "font" in these names. The build's minifier looks for a font only in properties that
+     have it, and drops the @font-face of one it doesn't find. */
+  --font-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat Variable', 'Segoe Script', cursive;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+
+  --gutter: 40px;
+  --radius: 6px;
+  --dock: 73px;
+  --blob: 45% 55% 50% 50% / 55% 45%;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #1a1614;
+  --paper-warm: #241c19;
+  --paper-deep: #2a211c;
+  --paper-edge: #3a2d26;
+  --ink: #f4ecdd;
+  --ink-soft: #ddd1bb;
+  --ink-mute: #a89e8f;
+  --ink-faint: #948b7d;
+  --accent: #e24a8a;
+  --on-accent: #1a1614;
+  --link: #e24a8a;
+  --link-hover: #ef7fac;
+  --accent-a: #5ba3b8;
+  --accent-b: #b183b5;
+  --hairline: rgba(244, 236, 221, 0.16);
+  --wash-hover: rgba(244, 236, 221, 0.06);
+  --selection: rgba(226, 74, 138, 0.28);
+  --highlight: rgba(196, 138, 30, 0.32);
+  --success: #7fae6a;
+  --warning: #d9a13f;
+  --danger: #e8659a;
+  --code-bg: #120d0b;
+  --blend: screen;
+}
+
+/* Docusaurus's own names for the same things. Its stylesheets come after this one and set some
+   of these on :root, so the first selector here is a little more exact than that. */
+html:root,
+html[data-theme='dark'] {
+  --ifm-color-primary: var(--link);
+  --ifm-color-primary-dark: var(--link-hover);
+  --ifm-color-primary-darker: var(--link-hover);
+  --ifm-color-primary-darkest: var(--link-hover);
+  --ifm-color-primary-light: var(--link);
+  --ifm-color-primary-lighter: var(--link);
+  --ifm-color-primary-lightest: var(--link);
+  --ifm-background-color: var(--paper);
+  --ifm-background-surface-color: var(--paper);
+  --ifm-font-color-base: var(--ink);
+  --ifm-font-color-secondary: var(--ink-mute);
+  --ifm-heading-color: var(--ink);
+  --ifm-heading-font-weight: 500;
+  --ifm-font-family-base: var(--font-serif);
+  --ifm-heading-font-family: var(--font-serif);
+  --ifm-font-family-monospace: var(--font-mono);
+  --ifm-font-size-base: 112.5%;
+  --ifm-line-height-base: 1.65;
+  --ifm-link-color: var(--link);
+  --ifm-link-hover-color: var(--link-hover);
+  --ifm-link-hover-decoration: none;
+  --ifm-navbar-height: 68px;
+  --ifm-navbar-background-color: var(--paper);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-padding-horizontal: 0;
+  --ifm-navbar-padding-vertical: 0;
+  --ifm-navbar-link-color: var(--ink-soft);
+  --ifm-navbar-link-hover-color: var(--ink);
+  --ifm-hr-border-color: var(--hairline);
+  --ifm-toc-border-color: transparent;
+  --ifm-code-font-size: 0.85em;
+  --ifm-code-background: var(--paper-deep);
+  --ifm-code-border-radius: 3px;
+  --ifm-pre-background: var(--code-bg);
+  --ifm-pre-border-radius: 4px;
+  --ifm-table-border-color: var(--hairline);
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: transparent;
+  --ifm-global-shadow-lw: none;
+  --ifm-global-radius: var(--radius);
+  --doc-sidebar-width: 300px;
+  --docusaurus-highlighted-code-line-bg: rgba(240, 230, 210, 0.1);
+}
+
+html {
+  scroll-padding-bottom: calc(var(--dock) + 24px);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+/* Room for the dock, which stays at the bottom of the window. */
+#__docusaurus {
+  padding-bottom: var(--dock);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+a {
+  transition: color 0.15s;
+}
+
+/* ─── Small parts used everywhere ───────────────────── */
+.wide {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.hand {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--accent-a);
+}
+
+.small {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.lede {
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* The four sound bars from the icon. */
+.bars {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 14px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 100% / 3px 55% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 5px 100% / 3px 100% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 10px 100% / 3px 72% no-repeat,
+    linear-gradient(var(--accent), var(--accent)) 15px 100% / 3px 34% no-repeat;
+}
+
+/* A mark on a page that its release changed. */
+.mark {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--accent-a);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 5px;
+  margin-left: 6px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+p > .mark:first-child {
+  margin-left: 0;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  box-shadow: none;
+  padding: 1px 7px;
+  white-space: nowrap;
+}
+
+.keys {
+  white-space: nowrap;
+}
+
+/* A cover with no picture: three blobs of ink. */
+.cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+}
+
+.cover i {
+  position: absolute;
+  display: block;
+  opacity: 0.9;
+  mix-blend-mode: var(--blend);
+}
+
+.cover i:nth-child(1) {
+  inset: -12% 38% 22% -12%;
+  border-radius: var(--blob);
+  background: var(--ink-rose);
+}
+
+.cover i:nth-child(2) {
+  inset: 36% -14% -14% 30%;
+  border-radius: 40% 60% 45% 55% / 50% 45% 55% 50%;
+  background: var(--ink-teal);
+}
+
+.cover i:nth-child(3) {
+  left: 56%;
+  top: 10%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--ink-ochre);
+}
+
+/* The rose blob behind a main action. */
+.play {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--on-accent);
+}
+
+.play::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  border-radius: var(--blob);
+  opacity: 0.92;
+  transition: transform 0.15s;
+}
+
+a:hover > .play::before {
+  transform: scale(1.08) rotate(-6deg);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border-radius: 40% 60% 45% 55% / 60% 45% 55% 40%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+
+.button:hover {
+  background: var(--link-hover);
+  color: var(--on-accent);
+}
+
+.button--quiet {
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--paper-edge);
+  border-radius: 24px;
+}
+
+.button--quiet:hover {
+  background: var(--wash-hover);
+  color: var(--ink);
+}
+
+.as-link {
+  font: inherit;
+  color: var(--link);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* The way to the search, drawn as a box to type in. */
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--radius);
+  background: var(--paper-warm);
+  border: 1px solid var(--paper-edge);
+  color: var(--ink-mute);
+  font-size: 16px;
+}
+
+.ask:hover {
+  border-color: var(--ink-faint);
+  color: var(--ink-mute);
+}
+
+.ask svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.ask > span {
+  flex-grow: 1;
+}
+
+.ask--big {
+  width: 100%;
+  max-width: 560px;
+  min-height: 56px;
+  padding-left: 18px;
+  font-size: 18px;
+}
+
+/* ─── The bar across the top ────────────────────────── */
+.navbar {
+  border-bottom: 1px solid var(--paper-edge);
+}
+
+.navbar__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.navbar__items {
+  gap: 2px;
+}
+
+.navbar__items--right {
+  gap: 8px;
+}
+
+.navbar__brand {
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 18px;
+  color: var(--ink);
+}
+
+.navbar__brand:hover {
+  color: var(--ink);
+}
+
+.navbar__logo {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+
+.brand__name {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.brand__name em {
+  color: var(--link);
+}
+
+.brand__docs {
+  font-size: 22px;
+  margin-top: 3px;
+}
+
+.navbar__item.navbar__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 17px;
+  font-weight: 400;
+  border-radius: var(--radius);
+}
+
+.navbar__item.navbar__link:hover {
+  background: var(--wash-hover);
+}
+
+.navbar__link--active {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* A stroke of rose under the part you're in. */
+.navbar__item.navbar__link--active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 5px;
+  height: 4px;
+  border-radius: 40% 60% 45% 55% / 50%;
+  background: var(--accent);
+  opacity: 0.75;
+}
+
+.navbar .ask {
+  width: 250px;
+  white-space: nowrap;
+}
+
+.navbar__link svg[class*='iconExternalLink'],
+.foot svg[class*='iconExternalLink'],
+.mend svg[class*='iconExternalLink'],
+.markdown svg[class*='iconExternalLink'] {
+  display: none;
+}
+
+/* The round buttons: the theme, GitHub, and the menu on a phone. */
+.navbar [class*='colorModeToggle'] button,
+.navbar-sidebar [class*='colorModeToggle'] button,
+.navbar__toggle,
+.navbar-sidebar__close,
+.navbar__inner .header-github-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.navbar [class*='colorModeToggle'] button:hover,
+.navbar__toggle:hover,
+.navbar__inner .header-github-link:hover {
+  background: var(--wash-hover);
+}
+
+.navbar__inner .header-github-link::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.300.7-4-1.600-4-1.600-.6-1.400-1.400-1.800-1.400-1.800-1-.7.1-.7.1-.7 1.200 0 1.900 1.200 1.900 1.200 1 1.800 2.800 1.300 3.500 1 0-.8.4-1.300.7-1.600-2.700-.3-5.500-1.300-5.500-6 0-1.200.5-2.300 1.300-3.100-.2-.4-.6-1.600 0-3.200 0 0 1-.3 3.400 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.7 1.600.3 2.800.2 3.200.8.800 1.300 1.900 1.300 3.100 0 4.700-2.800 5.700-5.500 6 .4.400.8 1.100.8 2.200v3.300c0 .3.200.7.800.6A12 12 0 0 0 12 .3'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.navbar__inner .header-github-link:hover {
+  background: var(--wash-hover);
+}
+
+/* Infima hides the menu button on a wide screen, and the rule above would show it again. */
+@media (min-width: 997px) {
+  .navbar__toggle {
+    display: none;
+  }
+}
+
+/* The version menu. */
+.ver {
+  position: relative;
+}
+
+.ver > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--paper-edge);
+  border-radius: 22px;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ver > button:hover {
+  background: var(--wash-hover);
+}
+
+.ver svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+
+.ver > button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.ver__list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 300px;
+  padding: 6px;
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 12px 28px rgba(26, 22, 20, 0.14);
+}
+
+.front .ver__list {
+  left: 0;
+  right: auto;
+}
+
+.ver__list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ver__list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.ver__list a > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ver__list a:hover {
+  background: var(--wash-hover);
+}
+
+.ver__list a[aria-current] {
+  background: var(--paper-warm);
+  font-weight: 500;
+}
+
+.ver__list small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-mute);
+}
+
+.ver__list p {
+  margin: 6px 12px 8px;
+  font-size: 14px;
+  color: var(--ink-mute);
+}
+
+/* The menu a phone opens. */
+.navbar-sidebar {
+  background: var(--paper);
+  box-shadow: none;
+  border-right: 1px solid var(--paper-edge);
+}
+
+.navbar-sidebar__brand {
+  height: var(--ifm-navbar-height);
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--paper-edge);
+  box-shadow: none;
+}
+
+.navbar-sidebar__items {
+  height: calc(100% - var(--ifm-navbar-height));
+}
+
+.navbar-sidebar__item {
+  padding: 12px 10px 24px;
+}
+
+.navbar-sidebar .navbar-sidebar__back {
+  margin: 0 0 6px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.navbar-sidebar .menu__link {
+  min-height: 44px;
+  align-items: center;
+  border-radius: var(--radius);
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+.navbar-sidebar .menu__link--active {
+  background: var(--paper-warm);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.menu__list-item--version {
+  padding: 8px 10px;
+}
+
+.navbar-sidebar .ver__list {
+  position: static;
+  width: auto;
+  margin-top: 6px;
+  box-shadow: none;
+}
+
+.navbar-sidebar .header-github-link::before {
+  content: 'GitHub';
+}
+
+.navbar-sidebar .header-github-link::after {
+  content: none;
+}
+
+/* ─── The menu, set as a track list ─────────────────── */
+div[class*='docRoot_'] {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.theme-doc-sidebar-container {
+  border-right: 0 !important;
+}
+
+.theme-doc-sidebar-container .menu {
+  padding: 8px 0 calc(var(--dock) + 24px);
+}
+
+.theme-doc-sidebar-menu,
+.theme-doc-sidebar-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracks__side {
+  margin: 0;
+  padding: 22px 10px 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.track {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: baseline;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.track:hover {
+  background: var(--wash-hover);
+  color: var(--ink);
+}
+
+.track__no,
+.track__min {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.track__no .bars {
+  vertical-align: -1px;
+}
+
+.track--on,
+.track--on:hover {
+  background: var(--paper-warm);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ─── A page of the docs ────────────────────────────── */
+main[class*='docMainContainer'] > .container {
+  max-width: none;
+  padding: 0 0 0 40px !important;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 680px);
+  gap: 0 48px;
+  padding: 36px 0 72px;
+}
+
+.page__body {
+  min-width: 0;
+}
+
+.contents {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .page--contents {
+    grid-template-columns: minmax(0, 680px) minmax(0, 190px);
+    justify-content: space-between;
+  }
+
+  .contents {
+    display: block;
+    position: sticky;
+    top: calc(var(--ifm-navbar-height) + 36px);
+    align-self: start;
+    max-height: calc(100vh - var(--ifm-navbar-height) - var(--dock) - 72px);
+    overflow-y: auto;
+  }
+
+  .page .theme-doc-toc-mobile {
+    display: none;
+  }
+}
+
+.breadcrumbs {
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.breadcrumbs__item {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.breadcrumbs__link,
+.breadcrumbs__link:any-link:hover {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  color: var(--ink-mute);
+}
+
+.breadcrumbs__link:any-link:hover {
+  color: var(--link);
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  content: '/';
+  margin: 0 8px;
+  background: none;
+  opacity: 1;
+  color: var(--ink-faint);
+}
+
+.breadcrumbs__item--active .breadcrumbs__link {
+  color: var(--ink);
+  background: none;
+}
+
+.track-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+
+.track-line .mark {
+  margin-left: 0;
+}
+
+/* What's on the page, down the right. */
+.contents .hand {
+  margin: 0 0 8px;
+}
+
+.contents [class*='tableOfContents'] {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+.contents .table-of-contents {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+}
+
+.contents .table-of-contents ul {
+  margin: 0;
+  padding: 0;
+}
+
+.contents .table-of-contents li {
+  margin: 0;
+}
+
+.contents .table-of-contents__link {
+  display: block;
+  padding: 6px 0 6px 14px;
+  border-left: 2px solid var(--paper-edge);
+  line-height: 1.4;
+  color: var(--ink-mute);
+}
+
+.contents ul ul .table-of-contents__link {
+  padding-left: 28px;
+}
+
+.contents .table-of-contents__link:hover {
+  color: var(--ink);
+}
+
+.contents .table-of-contents__link--active {
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.theme-doc-toc-mobile {
+  margin: 0 0 24px;
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius);
+  background: var(--paper-warm);
+}
+
+.theme-doc-toc-mobile .clean-btn {
+  min-height: 44px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.theme-doc-toc-mobile .table-of-contents__link {
+  display: block;
+  padding: 8px 0;
+  color: var(--ink-soft);
+}
+
+/* When the page isn't the newest release's. */
+.version-note {
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  border: 1px dashed var(--ink-faint);
+  border-radius: var(--radius);
+}
+
+.version-note p {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ─── A page's words ────────────────────────────────── */
+.markdown {
+  --ifm-h1-font-size: clamp(38px, 4.4vw, 56px);
+  --ifm-h2-font-size: 30px;
+  --ifm-h3-font-size: 21px;
+  --ifm-heading-margin-bottom: 12px;
+  --ifm-paragraph-margin-bottom: 18px;
+  --ifm-leading: 18px;
+  --ifm-list-left-padding: 26px;
+}
+
+.markdown h1,
+.front h1,
+.lost h1,
+.search h1 {
+  margin: 0 0 14px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+}
+
+.markdown h1:first-child {
+  --ifm-h1-font-size: clamp(38px, 4.4vw, 56px);
+}
+
+.markdown > h2 {
+  margin-top: 48px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.markdown > h3 {
+  margin-top: 30px;
+  line-height: 1.3;
+}
+
+/* The paragraph under the title says what the page is about. */
+.markdown > header + p {
+  font-size: 22px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin-bottom: 28px;
+}
+
+.markdown a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.markdown a:hover {
+  text-decoration-color: currentColor;
+}
+
+.markdown strong {
+  font-weight: 500;
+}
+
+.markdown ul {
+  list-style: none;
+}
+
+.markdown ul > li {
+  position: relative;
+}
+
+.markdown ul > li::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 0.68em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.markdown li + li {
+  margin-top: 6px;
+}
+
+.markdown ol > li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  color: var(--accent-a);
+}
+
+/* The list under a picture with numbers on it: each item's number is drawn as the pin is. */
+.markdown p:has(> img) + ol {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: pin;
+}
+
+.markdown p:has(> img) + ol > li {
+  position: relative;
+  padding-left: 40px;
+  font-size: 16px;
+  line-height: 1.55;
+  counter-increment: pin;
+}
+
+.markdown p:has(> img) + ol > li + li {
+  margin-top: 12px;
+}
+
+.markdown p:has(> img) + ol > li::before {
+  content: counter(pin);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-a);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* A walkthrough's steps, each with its number written large by hand. */
+.markdown--walkthroughs > ol {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: step;
+}
+
+.markdown--walkthroughs > ol > li {
+  position: relative;
+  padding: 0 0 8px 56px;
+  counter-increment: step;
+}
+
+.markdown--walkthroughs > ol > li + li {
+  margin-top: 22px;
+}
+
+.markdown--walkthroughs > ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 4px;
+  top: -12px;
+  font-family: var(--font-hand);
+  font-size: 54px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent-a);
+}
+
+/* Pictures of the app, one for each theme. src/remark/pictures.js says which is which, and
+   gives each the size it was taken at. */
+.markdown img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px 0;
+}
+
+.shot {
+  border: 1px solid var(--paper-edge);
+  border-radius: 16px;
+  background: var(--paper-deep);
+}
+
+.shot--settings {
+  width: 620px;
+}
+
+.shot--taskbar {
+  border-radius: 10px;
+}
+
+.markdown .shot--tray {
+  width: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+[data-theme='light'] .only-dark,
+[data-theme='dark'] .only-light {
+  display: none;
+}
+
+/* Tables. Lines are drawn under rows, and never round the outside. */
+.markdown table {
+  display: table;
+  width: 100%;
+  margin: 0 0 24px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.markdown table tr {
+  border: 0;
+  background: none;
+}
+
+.markdown table th,
+.markdown table td {
+  padding: 11px 14px 11px 0;
+  border: 0;
+  border-bottom: 1px dashed var(--hairline);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.markdown table thead th {
+  padding-top: 6px;
+  border-bottom: 1px solid var(--paper-edge);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+
+.markdown table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown table td:first-child {
+  font-weight: 500;
+}
+
+/* A file's path has no spaces to break at, and would push a table off a phone's screen. */
+.markdown table code {
+  overflow-wrap: anywhere;
+}
+
+/* Code sits on dark parchment in both themes. */
+.markdown code {
+  border: 0;
+  padding: 2px 5px;
+  color: var(--ink);
+}
+
+.markdown pre code {
+  padding: 0;
+  color: inherit;
+}
+
+.theme-code-block {
+  margin-bottom: 24px;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.theme-code-block button {
+  color: var(--code-text);
+}
+
+/* Notes in the margin. Each says in words what kind it is. */
+.aside {
+  margin: 0 0 24px;
+  padding: 14px 20px 16px;
+  border-left: 3px solid var(--tone, var(--accent-a));
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: color-mix(in srgb, var(--tone, var(--accent-a)) 8%, transparent);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.aside > :last-child {
+  margin-bottom: 0;
+}
+
+.aside .aside__title {
+  margin: 0 0 2px;
+  font-family: var(--font-hand);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--tone, var(--accent-a));
+}
+
+.aside--tip {
+  --tone: var(--success);
+}
+
+.aside--warning {
+  --tone: var(--warning);
+}
+
+.aside--caution {
+  --tone: var(--danger);
+}
+
+.aside--important {
+  --tone: var(--accent-b);
+}
+
+.markdown blockquote {
+  border-left: 3px solid var(--paper-edge);
+  color: var(--ink-soft);
+}
+
+/* A question that opens. */
+.markdown details {
+  margin: 0 0 10px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--hairline);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.markdown details > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 0;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.markdown details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.markdown details > summary::before {
+  content: '+';
+  position: static;
+  flex: none;
+  width: 22px;
+  border: 0;
+  transform: none;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+  color: var(--accent-a);
+}
+
+.markdown details[open] > summary::before {
+  content: '−';
+  transform: none;
+}
+
+.markdown details > :not(summary) {
+  margin-left: 34px;
+  font-size: 16px;
+}
+
+.markdown details > div > div {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+
+.markdown hr {
+  height: 0;
+  border: 0;
+  border-top: 1px dashed var(--hairline);
+  background: none;
+}
+
+.hash-link {
+  text-decoration: none !important;
+}
+
+/* The foot of a page. */
+.mend {
+  margin-top: 56px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--hairline);
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.mend p {
+  margin: 0 0 6px;
+}
+
+/* ─── The dock ──────────────────────────────────────── */
+.dock {
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--paper-warm);
+  border-top: 1px solid var(--paper-edge);
+}
+
+.dock__seek {
+  display: block;
+  height: 4px;
+  background: var(--paper-deep);
+}
+
+.dock__seek i {
+  display: block;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--at, 0));
+}
+
+.dock__row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 68px;
+}
+
+.dock__now {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dock__kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock__kicker .meta,
+.dock__now strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dock__now strong {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.dock__step {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.dock__step:hover {
+  background: var(--wash-hover);
+  color: var(--ink);
+}
+
+.dock__step--on {
+  padding-right: 6px;
+}
+
+.dock__step svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock__words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.dock__step--on .dock__words {
+  text-align: right;
+}
+
+/* ─── The front page ────────────────────────────────── */
+div[class*='docRoot_']:has(.front),
+div[class*='docRoot_']:has(.lost) {
+  max-width: none;
+  padding: 0;
+}
+
+main[class*='docMainContainer']:has(.front) > .container,
+main[class*='docMainContainer']:has(.lost) > .container {
+  padding: 0 !important;
+}
+
+/* With no menu beside it, Docusaurus keeps 30px back for a button that brings the menu back.
+   The front page has no such button. */
+main[class*='docMainContainer']:has(.front) {
+  max-width: 100%;
+}
+
+.front h2,
+.news h2 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.front ul,
+.front ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.front__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 56px;
+  padding-top: 64px;
+  padding-bottom: 48px;
+}
+
+.front__words {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.front__hand {
+  font-size: 30px;
+}
+
+.front h1 {
+  margin: 4px 0 0;
+  font-size: clamp(44px, 6vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.front h1 em,
+.lost h1 em,
+.markdown h1 em {
+  color: var(--link);
+}
+
+.front .lede {
+  max-width: 34em;
+  margin: 20px 0 28px;
+}
+
+.front__version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 18px;
+}
+
+.front__shots {
+  position: relative;
+  flex: 1 1 420px;
+  max-width: 430px;
+  height: 590px;
+  margin: 0 auto;
+}
+
+.front__shots .shot {
+  position: absolute;
+  height: auto;
+}
+
+.front__shot--front {
+  left: 0;
+  top: 0;
+  width: 300px;
+  z-index: 2;
+  box-shadow: 0 18px 40px rgba(26, 22, 20, 0.16);
+}
+
+.front__shot--back {
+  right: 0;
+  top: 64px;
+  width: 250px;
+  z-index: 1;
+}
+
+.splash {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--blob);
+  filter: blur(46px);
+  opacity: 0.3;
+  mix-blend-mode: var(--blend);
+  pointer-events: none;
+}
+
+.splash--rose {
+  left: 10px;
+  top: 50px;
+  width: 280px;
+  height: 300px;
+  background: var(--ink-rose);
+}
+
+.splash--teal {
+  right: -30px;
+  bottom: 10px;
+  width: 270px;
+  height: 270px;
+  background: var(--ink-teal);
+}
+
+.front__taskbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.front__taskbar figcaption {
+  align-self: flex-end;
+  margin-right: 150px;
+  font-size: 28px;
+}
+
+/* The picture is a strip of taskbar at its real size. The strip runs on to the left of it. */
+.front__strip {
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 4px 0;
+  border: 1px solid var(--paper-edge);
+  border-radius: 12px;
+  background: #1c1c1c;
+}
+
+.front__strip img {
+  display: block;
+  flex: none;
+  width: 720px;
+  max-width: none;
+  height: 48px;
+}
+
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 56px;
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.doors > section {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.doors > .doors__all {
+  flex: 2 1 400px;
+}
+
+.doors__all > p {
+  margin: -6px 0 14px;
+}
+
+.doors__groups {
+  columns: 2 200px;
+  column-gap: 40px;
+}
+
+.doors__groups > div {
+  break-inside: avoid;
+  padding-bottom: 18px;
+}
+
+.doors__groups h3 {
+  margin: 0;
+  padding-bottom: 4px;
+}
+
+.door {
+  display: block;
+  padding: 9px 12px;
+  margin: 0 -12px;
+  border-radius: var(--radius);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.door:hover {
+  background: var(--wash-hover);
+  color: var(--ink);
+}
+
+.door strong {
+  display: block;
+  font-weight: 500;
+}
+
+.door > span,
+.door .small,
+.door .meta {
+  display: block;
+}
+
+.door--step {
+  display: flex;
+  gap: 14px;
+}
+
+.door--step strong {
+  font-size: 20px;
+}
+
+.door__no {
+  flex: none;
+  width: 24px;
+  font-family: var(--font-hand);
+  font-size: 38px;
+  line-height: 1;
+  color: var(--accent-a);
+}
+
+.door--line {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 16px;
+}
+
+.news {
+  background: var(--paper-warm);
+  border-top: 1px solid var(--paper-edge);
+}
+
+.news__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 56px;
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+
+.news__about {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+
+.news__about h2 {
+  margin-bottom: 6px;
+}
+
+.news__pages {
+  flex: 3 1 480px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px 32px;
+}
+
+.news__page {
+  display: flex;
+  gap: 14px;
+}
+
+.news__page .meta {
+  margin-top: 4px;
+}
+
+/* ─── The search ────────────────────────────────────── */
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  padding-top: 48px;
+  padding-bottom: 80px;
+}
+
+.search__main {
+  flex: 999 1 520px;
+  min-width: 0;
+  max-width: 760px;
+}
+
+.search__side {
+  flex: 1 1 240px;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-top: 32px;
+}
+
+.search h1 {
+  font-size: clamp(38px, 4.4vw, 56px);
+  margin-bottom: 20px;
+}
+
+.search form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.ask--box {
+  flex: 1 1 320px;
+  min-height: 60px;
+  padding-left: 18px;
+  background: var(--paper);
+  border-color: var(--ink-faint);
+}
+
+.ask--box:focus-within {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+
+.ask--box input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 56px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.ask--box input::placeholder {
+  color: var(--ink-faint);
+}
+
+.search__version select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--paper-edge);
+  border-radius: 22px;
+  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.search__status {
+  min-height: 27px;
+  margin: 14px 0 18px;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--paper-edge);
+  border-radius: 20px;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--wash-hover);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.chip[aria-pressed='true'] .meta {
+  color: inherit;
+}
+
+.chip--small {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.hits,
+.hit__parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hits {
+  margin-top: 12px;
+}
+
+.hits > li {
+  border-bottom: 1px dashed var(--hairline);
+}
+
+.hit {
+  display: block;
+  padding: 20px 14px 14px;
+  margin: 0 -14px;
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.hit:hover {
+  background: var(--wash-hover);
+  color: var(--ink);
+}
+
+.hit strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.hit:hover strong {
+  color: var(--link);
+}
+
+.hit__words {
+  display: block;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+mark {
+  background: var(--highlight);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.hit__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  padding: 0 0 14px;
+  font-size: 15px;
+}
+
+.hit__parts a::before {
+  content: '# ';
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.search__empty {
+  padding: 28px 0;
+}
+
+.search__side h2 {
+  margin: 0 0 8px;
+}
+
+.search__side .hand {
+  margin-bottom: 10px;
+}
+
+.search__keys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.search__keys dd {
+  margin: 0;
+}
+
+.search__side .aside {
+  margin: 0;
+}
+
+/* ─── A page that isn't there ───────────────────────── */
+.lost {
+  padding-top: 88px;
+  padding-bottom: 120px;
+}
+
+.lost h1 {
+  margin: 6px 0 16px;
+  font-size: clamp(38px, 5vw, 64px);
+}
+
+.lost .lede {
+  max-width: 32em;
+}
+
+.lost__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 28px 0 32px;
+}
+
+/* ─── The foot of the site ──────────────────────────── */
+.foot {
+  border-top: 1px solid var(--paper-edge);
+  background: var(--paper);
+}
+
+.foot__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 64px;
+  padding-top: 40px;
+  padding-bottom: 28px;
+}
+
+.foot__about {
+  flex: 2 1 320px;
+  min-width: 0;
+}
+
+.foot__about p {
+  max-width: 44ch;
+  margin: 8px 0 0;
+}
+
+.foot__name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.foot nav {
+  flex: 1 1 150px;
+}
+
+.foot h2 {
+  margin: 0;
+  padding-bottom: 6px;
+}
+
+.foot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foot nav a {
+  display: block;
+  padding: 5px 0;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.foot nav a:hover {
+  color: var(--link);
+}
+
+.foot__legal {
+  margin: 0;
+  padding: 14px 0 18px;
+  border-top: 1px dashed var(--hairline);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ─── Narrower windows ──────────────────────────────── */
+@media (max-width: 1100px) {
+  .navbar .ask {
+    width: auto;
+  }
+
+  .navbar .ask span,
+  .navbar .ask kbd {
+    display: none;
+  }
+
+  .navbar .ask {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-soft);
+  }
+}
+
+@media (max-width: 996px) {
+  :root {
+    --gutter: 20px;
+    --ifm-navbar-height: 60px;
+  }
+
+  /* The menu button goes to the right, after the search. The header's two groups are taken
+     apart so that the order can run across them. */
+  .navbar__inner > .navbar__items {
+    display: contents;
+  }
+
+  .navbar__inner .navbar__brand {
+    order: 1;
+    margin-right: auto;
+  }
+
+  /* Docusaurus pins the search to the header's right edge at this width. Here it takes its
+     turn in the row. */
+  .navbar__inner [class*='navbarSearchContainer'] {
+    position: static;
+    order: 2;
+  }
+
+  /* Infima has the button take its group's display, which is now "contents". */
+  .navbar__toggle {
+    display: inline-flex;
+    order: 3;
+    margin: 0 -8px 0 4px;
+  }
+
+  /* The version menu is in the menu the button opens. */
+  .navbar__inner .ver {
+    display: none;
+  }
+
+  /* The links are in the menu the button opens. */
+  .navbar__inner .navbar__item {
+    display: none;
+  }
+
+  .navbar__items--right {
+    flex: none;
+    gap: 0;
+  }
+
+
+  main[class*='docMainContainer'] > .container {
+    padding: 0 !important;
+  }
+
+  .page {
+    padding-top: 24px;
+  }
+
+  .front__top {
+    padding-top: 40px;
+  }
+
+  .front__taskbar figcaption {
+    margin-right: 24px;
+    font-size: 24px;
+  }
+
+  .doors {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root {
+    --dock: 69px;
+  }
+
+  .dock__row {
+    gap: 10px;
+    height: 64px;
+    padding-right: 10px;
+  }
+
+  .dock .cover {
+    width: 40px;
+    height: 40px;
+  }
+
+  .dock__long,
+  .dock__words {
+    display: none;
+  }
+
+  .dock__step {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .dock__now strong {
+    font-size: 17px;
+  }
+
+  .lede,
+  .markdown > header + p {
+    font-size: 19px;
+  }
+
+  /* Drawn smaller, and the room it no longer needs is taken back. */
+  .front__shots {
+    transform: scale(0.8);
+    transform-origin: 50% 0;
+    margin-bottom: -118px;
+  }
+
+  /* A strip of taskbar is too small to read at a phone's width, so it stays its own size and
+     slides sideways. */
+  .markdown p:has(> .shot--taskbar) {
+    overflow-x: auto;
+  }
+
+  .markdown .shot--taskbar {
+    max-width: none;
+  }
+
+  .search__side {
+    max-width: none;
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

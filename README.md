@@ -10,7 +10,11 @@ opens when you click them.
 
 ![The Honeycrisp panel: the playlist grid in the light theme and Discover in the dark one, with sample songs](docs/panel.png)
 
-<!-- TODO: add a screenshot of the bar on a taskbar. -->
+![The bar on a taskbar, left of the tray icons and the clock, showing a cover, a song and its artist, with sample songs](docs/img/taskbar-light.webp#gh-light-mode-only)
+![The bar on a taskbar, left of the tray icons and the clock, showing a cover, a song and its artist, with sample songs](docs/img/taskbar-dark.webp#gh-dark-mode-only)
+
+The [docs](https://risadams.github.io/honeycrisp/) cover every part of it, with step-by-step
+walkthroughs for the common jobs. The same pages are in [`docs/`](docs/README.md).
 
 ## Why
 
