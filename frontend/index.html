@@ -45,26 +45,55 @@
 
     <div class="position">
       <input class="seek" id="seek" type="range" min="0" max="1" step="1" value="0" data-t-label="songPosition">
-      <div class="times meta"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+      <div class="times meta"><span id="pos">0:00</span><span class="source one-line" id="source" aria-live="polite"></span><span id="dur">0:00</span></div>
     </div>
 
     <div class="controls">
-      <button class="ib" data-act="previous" data-t-label="previous"></button>
-      <button class="ib play" data-act="toggle"><span class="wash wc" aria-hidden="true"></span><span class="icon"></span></button>
-      <button class="ib" data-act="next" data-t-label="next"></button>
+      <button class="ib" id="fav" data-act="favorite" aria-pressed="false"></button>
+      <div class="transport">
+        <button class="ib" data-act="previous" data-t-label="previous"></button>
+        <button class="ib play" data-act="toggle"><span class="wash wc" aria-hidden="true"></span><span class="icon"></span></button>
+        <button class="ib" data-act="next" data-t-label="next"></button>
+      </div>
+      <button class="ib shuffle" id="shuffle" data-act="shuffle" aria-pressed="false" data-t-label="shuffle"><span class="mark wc" aria-hidden="true"></span></button>
     </div>
 
     <nav class="tabs" data-t-label="panelViews">
       <button class="tab hit" data-tab="playlists" data-t="playlists" aria-pressed="true"></button>
+      <button class="tab hit" data-tab="discover" data-t="discover" aria-pressed="false"></button>
       <button class="tab hit" data-tab="lyrics" data-t="lyrics" aria-pressed="false"></button>
       <button class="tab hit" data-tab="search" data-t="search" aria-pressed="false"></button>
     </nav>
 
     <div class="body" id="body">
+      <!-- Playlists: a grid of covers, with the favorites first. -->
       <section id="tab-playlists">
-        <div class="pick" id="pick" hidden>
-          <select id="playlist" data-t-label="playlist"></select>
-          <span class="meta" id="playlist-meta"></span>
+        <div class="find" id="find-bar" hidden>
+          <input id="find" type="search" autocomplete="off" spellcheck="false" maxlength="100" data-t-label="findPlaylist" data-t-placeholder="findPlaylist">
+          <button class="sort hit" id="sort"><span class="meta" id="sort-text"></span></button>
+        </div>
+        <div class="tiles" id="tiles"></div>
+      </section>
+
+      <!-- Discover: what Apple suggests. -->
+      <section id="tab-discover" hidden>
+        <div id="discover"></div>
+      </section>
+
+      <!-- One playlist or album, opened from either of the two above. -->
+      <section id="detail" hidden>
+        <div class="detail-head">
+          <button class="ib back" data-act="back" data-t-label="back"><span aria-hidden="true">←</span></button>
+          <span id="detail-cover"></span>
+          <div class="detail-text">
+            <h2 class="detail-name one-line" id="detail-name"></h2>
+            <span class="meta one-line" id="detail-meta"></span>
+            <span class="row-sub one-line" id="detail-sub"></span>
+          </div>
+        </div>
+        <div class="detail-acts">
+          <button class="btn sm" data-act="play-all" data-t="playAll"></button>
+          <button class="btn sm ghost" data-act="shuffle-all" data-t="shuffleAll"></button>
         </div>
         <div class="list" id="tracks"></div>
       </section>

@@ -271,3 +271,85 @@ func waitFor(t *testing.T, ok func() bool) {
 		time.Sleep(time.Millisecond)
 	}
 }
+
+func TestStateCarriesShuffleFavoriteAndSource(t *testing.T) {
+	e, _ := ready(t)
+	e.HandleMessage(`hc:{"t":"state","shuffle":true,"favorite":true,"favoriteKnown":true,` +
+		`"source":"` + strings.Repeat("n", 500) + `","sourceId":"p.AbC","sourceKind":"library-playlists","item":{"id":"1","title":"T"}}`)
+	s := e.State()
+	if !s.Shuffle || !s.Favorite || !s.FavoriteKnown {
+		t.Errorf("shuffle=%v favorite=%v known=%v, want all true", s.Shuffle, s.Favorite, s.FavoriteKnown)
+	}
+	if len(s.Source) != 120 || s.SourceID != "p.AbC" || s.SourceKind != KindLibraryPlaylist {
+		t.Errorf("source = %d characters, id %q, kind %q", len(s.Source), s.SourceID, s.SourceKind)
+	}
+}
+
+// Until Apple has been asked, a song is not shown as a favorite whatever the page says.
+func TestAFavoriteNeedsToBeKnown(t *testing.T) {
+	e, _ := ready(t)
+	e.HandleMessage(`hc:{"t":"state","favorite":true,"favoriteKnown":false,"item":{"id":"1","title":"T"}}`)
+	if e.State().Favorite {
+		t.Fatal("a song was a favorite before anyone had asked")
+	}
+}
+
+func TestKinds(t *testing.T) {
+	for _, kind := range []string{KindLibraryPlaylist, KindLibraryAlbum, KindPlaylist, KindAlbum} {
+		if !Listable(kind) || !Playable(kind) {
+			t.Errorf("%q should be listable and playable", kind)
+		}
+	}
+	if Listable(KindStation) || !Playable(KindStation) {
+		t.Error("a station plays but cannot be listed")
+	}
+	for _, kind := range []string{"", "songs", "artists", "../albums"} {
+		if Listable(kind) || Playable(kind) {
+			t.Errorf("%q was taken for something that holds songs", kind)
+		}
+	}
+}
+
+func TestCleanDiscover(t *testing.T) {
+	many := make([]Item, 40)
+	for i := range many {
+		many[i] = Item{Kind: KindAlbum, ID: "1", Name: "A"}
+	}
+	d := Discover{
+		// Only a station may stand where the station goes.
+		Station: &Item{Kind: KindAlbum, ID: "1", Name: "Not a station"},
+		Shelves: []Shelf{
+			{Key: "picks", Title: strings.Repeat("t", 500), Items: []Item{
+				{Kind: KindAlbum, ID: "1", Name: "Kept", Artwork: "javascript:alert(1)"},
+				{Kind: "artists", ID: "2", Name: "An artist is not a list of songs"},
+				{Kind: KindPlaylist, ID: "", Name: "No id"},
+				{Kind: KindPlaylist, ID: "pl.3", Name: ""},
+			}},
+			{Key: "heavy", Items: []Item{{Kind: "songs", ID: "9", Name: "Only a song"}}},
+			{Key: "recent", Items: many},
+		},
+	}
+	CleanDiscover(&d)
+	if d.Station != nil {
+		t.Errorf("station = %+v, want none", d.Station)
+	}
+	if len(d.Shelves) != 2 {
+		t.Fatalf("%d shelves, want 2: the one with nothing left on it goes", len(d.Shelves))
+	}
+	first := d.Shelves[0]
+	if len(first.Items) != 1 || first.Items[0].Name != "Kept" || first.Items[0].Artwork != "" {
+		t.Errorf("first shelf = %+v, want only the album, without its artwork", first.Items)
+	}
+	if len(first.Title) != 120 {
+		t.Errorf("title length = %d, want it cut to 120", len(first.Title))
+	}
+	if got := len(d.Shelves[1].Items); got != 24 {
+		t.Errorf("a shelf holds %d items, want it cut to 24", got)
+	}
+
+	keep := Discover{Station: &Item{Kind: KindStation, ID: "ra.u-1", Name: "A station"}}
+	CleanDiscover(&keep)
+	if keep.Station == nil || keep.Shelves == nil {
+		t.Errorf("station %v, shelves %v: want the station kept and an empty list of shelves", keep.Station, keep.Shelves)
+	}
+}

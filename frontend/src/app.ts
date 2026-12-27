@@ -30,6 +30,12 @@ const idle: State = {
   item: null,
   queuePosition: -1,
   queueLength: 0,
+  shuffle: false,
+  favorite: false,
+  favoriteKnown: false,
+  source: "",
+  sourceId: "",
+  sourceKind: "",
   at: 0,
 };
 
@@ -109,6 +115,9 @@ const paths: Record<string, string> = {
   volume: "M4 10v4h3l5 4V6l-5 4z M16 9a4 4 0 0 1 0 6",
   link: "M10.5 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7l-1 1 M13.5 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1-1",
   check: "M5 12.5l4.5 4.5L19 7.5",
+  heart: "M12 20.3s-7.3-4.5-7.3-10.2a4.1 4.1 0 0 1 7.3-2.6 4.1 4.1 0 0 1 7.3 2.6c0 5.7-7.3 10.2-7.3 10.2z",
+  shuffle:
+    "M3 7h3.5c2 0 3.2 1 4.3 2.6l2.4 4.8c1.1 1.6 2.3 2.6 4.3 2.6H21 M3 17h3.5c1.3 0 2.3-.4 3.1-1.2 M14.4 8.2c.8-.8 1.8-1.2 3.1-1.2H21 M18.5 4.5 21 7l-2.5 2.5 M18.5 14.5 21 17l-2.5 2.5",
 };
 
 /** One of the app's line icons, drawn in the current text colour. */
@@ -138,6 +147,16 @@ export function setIcon(holder: Element, name: string, size = 22, stroke = 1.75)
   const next = icon(name, size, stroke);
   if (now) now.replaceWith(next);
   else holder.append(next);
+}
+
+/**
+ * Makes a button the heart of a song: outlined when the song is not a favorite, filled when it
+ * is. The label says what a press would do, so the state never rests on colour alone.
+ */
+export function setHeart(button: Element, on: boolean, label: string, size = 22): void {
+  button.setAttribute("aria-pressed", String(on));
+  button.setAttribute("aria-label", label);
+  setIcon(button, "heart", size);
 }
 
 // Three inks for a cover's stand-in washes, chosen by the song so the same song always gets

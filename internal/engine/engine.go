@@ -64,6 +64,17 @@ type State struct {
 	// QueuePosition and QueueLength say where the song sits in what is queued up.
 	QueuePosition int `json:"queuePosition"`
 	QueueLength   int `json:"queueLength"`
+	// Shuffle says whether the queue plays in a shuffled order.
+	Shuffle bool `json:"shuffle"`
+	// Favorite says whether the song is one of the listener's favorites. It means nothing
+	// until FavoriteKnown is true: the page has to ask Apple first.
+	Favorite      bool `json:"favorite"`
+	FavoriteKnown bool `json:"favoriteKnown"`
+	// Source names what the queue was filled from: a playlist, an album or a station.
+	// SourceKind is one of the kinds in Kinds, or "" when a single song was picked.
+	Source     string `json:"source"`
+	SourceID   string `json:"sourceId"`
+	SourceKind string `json:"sourceKind"`
 	// At is when this report arrived, in Unix milliseconds, so a clock can run on from Time.
 	At int64 `json:"at"`
 }
@@ -73,6 +84,98 @@ type Playlist struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
 	Artwork string `json:"artwork"`
+	// Added is when it joined the library, as Apple writes it: 2024-03-09T18:20:00Z.
+	Added string `json:"added"`
+	// Mine is false for a playlist the listener saved from Apple Music and cannot edit.
+	Mine bool `json:"mine"`
+	// Favorites marks the playlist Apple keeps of the listener's favorite songs.
+	Favorites bool `json:"favorites"`
+}
+
+// The kinds of thing that hold songs and can be played whole. They are Apple's own names.
+const (
+	KindLibraryPlaylist = "library-playlists"
+	KindLibraryAlbum    = "library-albums"
+	KindPlaylist        = "playlists"
+	KindAlbum           = "albums"
+	KindStation         = "stations"
+)
+
+// Listable reports whether the songs of a thing of this kind can be listed. A station's
+// cannot: it makes them up as it goes.
+func Listable(kind string) bool {
+	switch kind {
+	case KindLibraryPlaylist, KindLibraryAlbum, KindPlaylist, KindAlbum:
+		return true
+	}
+	return false
+}
+
+// Playable reports whether kind is one the player can queue whole.
+func Playable(kind string) bool { return kind == KindStation || Listable(kind) }
+
+// Item is an album, a playlist or a station on a shelf of suggestions.
+type Item struct {
+	Kind    string `json:"kind"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Sub     string `json:"sub"` // the artist of an album, or who put a playlist together
+	Artwork string `json:"artwork"`
+}
+
+// Shelf is one row of suggestions. Key says which: "picks" for a group of Apple's own
+// recommendations, which comes with Apple's Title, or "heavy", "recent", "topAlbums" and
+// "topPlaylists", which the interface names itself.
+type Shelf struct {
+	Key   string `json:"key"`
+	Title string `json:"title"`
+	Items []Item `json:"items"`
+}
+
+// Discover is what Apple suggests to the listener.
+type Discover struct {
+	Station *Item   `json:"station"` // the listener's own station, when they have one
+	Shelves []Shelf `json:"shelves"`
+}
+
+// TrackRef points at a song: its id, and its catalogue id when it has one.
+type TrackRef struct {
+	ID        string `json:"id"`
+	CatalogID string `json:"catalogId"`
+}
+
+// CleanItem bounds the fields of an item that came from the page. It reports whether the item
+// is worth keeping.
+func CleanItem(i *Item) bool {
+	i.Kind = clip(i.Kind, 20)
+	i.ID = clip(i.ID, 80)
+	i.Name = clip(i.Name, 300)
+	i.Sub = clip(i.Sub, 300)
+	i.Artwork = CleanURL(i.Artwork)
+	return Playable(i.Kind) && i.ID != "" && i.Name != ""
+}
+
+// CleanDiscover bounds everything in a set of suggestions and drops what cannot be shown.
+func CleanDiscover(d *Discover) {
+	if d.Station != nil && (!CleanItem(d.Station) || d.Station.Kind != KindStation) {
+		d.Station = nil
+	}
+	shelves := []Shelf{}
+	for _, s := range d.Shelves {
+		if len(shelves) == 12 {
+			break
+		}
+		items := []Item{}
+		for _, i := range s.Items {
+			if len(items) < 24 && CleanItem(&i) {
+				items = append(items, i)
+			}
+		}
+		if len(items) > 0 {
+			shelves = append(shelves, Shelf{Key: clip(s.Key, 20), Title: clip(s.Title, 120), Items: items})
+		}
+	}
+	d.Shelves = shelves
 }
 
 // Album is one album in search results.
@@ -118,6 +221,7 @@ type Probe struct {
 	Authorized bool   `json:"authorized"`
 	Storefront string `json:"storefront"`
 	Visibility string `json:"visibility"`
+	Shuffle    bool   `json:"shuffle"`
 }
 
 // ErrNotReady is returned when the player page has not finished starting.
@@ -351,6 +455,12 @@ func clean(s *State) {
 	s.Volume = bound(s.Volume, 0, 1)
 	if s.QueueLength < 0 {
 		s.QueueLength = 0
+	}
+	s.Source = clip(s.Source, 120)
+	s.SourceID = clip(s.SourceID, 80)
+	s.SourceKind = clip(s.SourceKind, 20)
+	if !s.FavoriteKnown {
+		s.Favorite = false
 	}
 	if s.Item != nil {
 		CleanTrack(s.Item)

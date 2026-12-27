@@ -32,6 +32,7 @@ type Buttons struct {
 	Play     bool `json:"play"`
 	Next     bool `json:"next"`
 	CopyLink bool `json:"copyLink"`
+	Favorite bool `json:"favorite"`
 }
 
 // Defaults are the settings of a fresh install.
@@ -42,7 +43,7 @@ func Defaults() Settings {
 		Accent:   "rose",
 		BarSize:  "m",
 		BarView:  "full",
-		Buttons:  Buttons{Previous: true, Play: true, Next: true},
+		Buttons:  Buttons{Previous: true, Play: true, Next: true, Favorite: true},
 		Language: "en",
 	}
 }

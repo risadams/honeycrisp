@@ -5,9 +5,10 @@
 # Honeycrisp
 
 Honeycrisp puts Apple Music on the Windows taskbar: the cover and the song sit next to the
-clock, and a small panel with your playlists, lyrics and search opens when you click them.
+clock, and a small panel with your playlists, Apple Music's suggestions, lyrics and search
+opens when you click them.
 
-![The Honeycrisp panel playing a song, in its light and dark themes](docs/panel.png)
+![The Honeycrisp panel: the playlist grid in the light theme and Discover in the dark one, with sample songs](docs/panel.png)
 
 <!-- TODO: add a screenshot of the bar on a taskbar. -->
 
@@ -58,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
 If you don't have an Apple Music subscription, `.\run-dev.ps1 -Preview` runs a test build that
-skips sign-in. Search works, and songs play as 30-second previews.
+skips sign-in. Search and the charts in Discover work, and songs play as 30-second previews.
 
 ## Usage
 
@@ -67,7 +68,7 @@ skips sign-in. Search works, and songs play as 30-second previews.
 | Do this | To |
 | :--- | :--- |
 | Click it | Open or close the panel |
-| Hover over it | Show the previous, play and next buttons |
+| Hover over it | Show the previous, play, next and favorite buttons |
 | Scroll over it | Turn the volume up or down |
 | Drag it sideways | Move it along the taskbar |
 
@@ -82,13 +83,24 @@ the panel. Right-click it for play and pause, next and previous song, **Show on 
 
 ### The panel
 
-- **Playlists** lists the playlists in your library. Pick one, then click a song.
+- **Playlists** shows your library as a grid of covers, with your favorite songs first. Type
+  in the box to find a playlist, or switch the sort between A to Z and recently added. Two
+  playlists can share a name, so the line under each says the year you added it (or "Apple"
+  for one saved from Apple Music) and how many songs it holds. Click a cover to open it,
+  then press **Play** or **Shuffle**, or click a song.
+- **Discover** has your personal station, Apple Music's picks for you, what you play most,
+  what you played last, and the top albums and playlists. Click an album or a playlist to
+  open it. A station starts playing.
 - **Lyrics** follows the song when Apple Music has timed lyrics for it. Click a line to jump
   there.
 - **Search** looks through the Apple Music catalogue for songs, artists and albums.
 
-Above the tabs are the song, a seek bar and the play buttons. The volume is at the bottom.
-The panel closes when you press Esc or click somewhere else.
+Above the tabs are the song, a seek bar and the play buttons. The heart to their left adds
+the song to your favorites in Apple Music, or takes it out again. Every song in a list has a
+heart too. The switch to their right turns shuffle on and off, and stays the way you leave
+it. The line under the seek bar names the playlist, album or station the songs are coming
+from. The volume is at the bottom. The panel closes when you press Esc or click somewhere
+else.
 
 ### Command-line switches
 
@@ -120,7 +132,7 @@ A missing or unknown value falls back to its default.
 | Ink | `accent` | `rose`, `teal`, `plum`, `sepia` | `rose` |
 | Bar size | `barSize` | `s`, `m`, `l` | `m` |
 | Bar view | `barView` | `full` (cover and text), `cover` | `full` |
-| Hover buttons | `buttons.previous`, `buttons.play`, `buttons.next` | `true`, `false` | `true` |
+| Hover buttons | `buttons.previous`, `buttons.play`, `buttons.next`, `buttons.favorite` | `true`, `false` | `true` |
 | Hover buttons: copy link | `buttons.copyLink` | `true`, `false` | `false` |
 | Language | `language` | `en`, `fr`, `es` | `en` |
 | Start with Windows | `startup` | `true`, `false` | `false` |
@@ -204,11 +216,14 @@ wails3 task icons
 ## Where it stands
 
 As of 0.1.0, the end-to-end test covers startup, search, preview playback, the bar's place on
-the taskbar, pausing from the bar, the theme setting and tray-only mode.
+the taskbar, pausing from the bar, the chart shelves in Discover, opening an album from one,
+playing it shuffled and in order, picking a song with shuffle on, the theme setting and
+tray-only mode.
 
-Sign-in and full-length playback have been checked by hand with a real account. Playlists
-and lyrics haven't been confirmed. Neither have dragging the bar, scrolling over it for
-volume, and the panel closing when you click elsewhere.
+Sign-in and full-length playback have been checked by hand with a real account. Nothing else
+that needs an account has been: the playlist grid, the favorites list, adding and removing a
+favorite, your station and Apple Music's picks, and lyrics. Neither have dragging the bar,
+scrolling over it for volume, and the panel closing when you click elsewhere.
 
 There's no installer and no automatic update.
 

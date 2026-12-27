@@ -19,7 +19,9 @@ body { border: 1px solid var(--paper-edge); }
 .two-lines { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .position { display: flex; flex-direction: column; gap: 6px; padding: 16px 20px 0; }
-.times { display: flex; justify-content: space-between; }
+.times { display: flex; justify-content: space-between; gap: 12px; }
+/* Between the two times: what the songs are coming from, and in what order. */
+.times .source { flex: 0 1 auto; min-width: 0; text-align: center; }
 
 /* The position line is a slider, so it can be dragged and reached from the keyboard, drawn
    to look like the plain progress line of the design. */
@@ -55,7 +57,15 @@ body { border: 1px solid var(--paper-edge); }
 .seek:disabled { cursor: default; }
 .seek:disabled::-webkit-slider-thumb { opacity: 0; }
 
-.controls { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 2px 20px 0; }
+/* The heart on the left, the shuffle switch on the right, and the transport between them. */
+.controls { display: flex; justify-content: space-between; align-items: center; padding: 2px 16px 0; }
+.transport { display: flex; align-items: center; gap: 12px; }
+
+/* Shuffle is a switch: when it is on, the icon takes the accent and a stroke of ink sits under it. */
+.shuffle { position: relative; }
+.shuffle .mark { position: absolute; left: 9px; right: 9px; bottom: 3px; height: 5px; border-radius: 4px; background: var(--ink-rose); opacity: 0; }
+.shuffle[aria-pressed="true"] { color: var(--link); }
+.shuffle[aria-pressed="true"] .mark { opacity: 0.6; }
 .play { position: relative; width: 52px; height: 52px; color: var(--on-accent); }
 .play:hover:not(:disabled) { background: none; }
 .play .wash { position: absolute; inset: 0; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--accent); opacity: var(--opacity-button); }
@@ -80,29 +90,88 @@ body { border: 1px solid var(--paper-edge); }
 
 .body { flex-grow: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding: 8px 12px; }
 
-.pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 2px 4px; }
-.pick select {
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 18px;
-  font-weight: 500;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-image);
-  cursor: pointer;
+/* ----- playlists: a grid of covers ----- */
+
+.find { display: flex; align-items: center; gap: 8px; padding: 0 8px 6px; }
+.find input { flex-grow: 1; min-width: 0; }
+.sort { flex: none; height: 44px; padding: 0 10px; }
+.sort .meta { white-space: nowrap; }
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; padding: 4px 8px 8px; }
+.tiles > .note { grid-column: 1 / -1; }
+
+.tile { display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-image); }
+.tile .cover { width: 100%; aspect-ratio: 1; }
+.tile:hover .cover { opacity: 0.86; }
+.tile-name { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 6px; font-size: 15px; font-weight: 500; }
+.tile-name .one-line { min-width: 0; }
+.tile-sub { width: 100%; min-height: 17px; font-size: 13px; color: var(--ink-mute); }
+.tile[aria-current="true"] .tile-name { color: var(--link); }
+
+/* The favorites wear a heart where other playlists have artwork. */
+.cover .heart-mark { position: absolute; inset: 0; z-index: 1; width: 48%; height: 48%; margin: auto; fill: var(--paper); stroke: none; }
+
+/* ----- discover: Apple's suggestions ----- */
+
+.station {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  margin: 0 8px 12px;
+  padding: 14px 18px 16px;
+  border-radius: 10px;
+  background: var(--paper-warm);
 }
-.pick select option { background: var(--paper); color: var(--ink); }
-.pick .meta { flex: none; }
+.station > * { position: relative; }
+.station .bloom {
+  position: absolute;
+  right: -40px;
+  top: -50px;
+  width: 200px;
+  height: 180px;
+  border-radius: 45% 55% 50% 50% / 55% 45%;
+  background: var(--ink-teal-soft);
+  opacity: 0.4;
+  filter: blur(40px);
+  mix-blend-mode: var(--blend);
+}
+.station .eyebrow { margin: 0 0 4px; font-size: 22px; }
+.station h2 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.2; }
+.station p { margin: 4px 0 14px; font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
+
+.shelf-head { padding: 0 8px; }
+.shelf { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: thin; padding: 6px 8px 12px; }
+.shelf .tile { flex: none; width: 112px; }
+
+/* ----- one playlist or album, opened ----- */
+
+.detail-head { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.detail-head .back { margin-left: -8px; font-family: var(--font-hand); font-size: 30px; line-height: 1; }
+.detail-head .cover { width: 56px; height: 56px; }
+.detail-text { display: flex; flex-direction: column; min-width: 0; flex-grow: 1; }
+.detail-name { max-width: 100%; margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+.detail-text .meta { max-width: 100%; margin-top: 3px; }
+.detail-acts { display: flex; align-items: center; gap: 12px; padding: 12px 8px 10px; }
+.detail-acts .btn:disabled { transform: none; }
+
+/* ----- songs ----- */
+
+/* A song and its heart, side by side. */
+.song { display: flex; align-items: center; }
+.song .row { flex-grow: 1; min-width: 0; padding-right: 4px; }
+.list .song { border-bottom: 1px dashed var(--hairline); }
+.heart { color: var(--ink-mute); }
 
 .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 5px 8px; }
-.list .row { border-radius: 0; border-bottom: 1px dashed var(--hairline); }
+.list .row { border-radius: 0; }
 .row .cover { width: 36px; height: 36px; }
 .row-text { display: flex; flex-direction: column; min-width: 0; flex-grow: 1; }
 .row-title { font-weight: 500; }
 .row-sub { font-size: 14px; color: var(--ink-mute); }
 .row[aria-current="true"] .row-title { color: var(--link); }
-.row .dot { flex: none; width: 9px; height: 9px; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--accent); }
+.dot { flex: none; width: 9px; height: 9px; border-radius: 45% 55% 50% 50% / 55% 45%; background: var(--accent); }
 .row.plain { min-height: 44px; font-weight: 500; }
 
 .lines { display: flex; flex-direction: column; padding: 0 8px; }
@@ -126,8 +195,8 @@ body { border: 1px solid var(--paper-edge); }
 .line.still:hover { background: none; }
 
 .search { padding: 0 8px; }
-.search input {
-  width: 100%;
+.search input { width: 100%; }
+.search input, .find input {
   height: 44px;
   padding: 0 12px;
   color: var(--ink);

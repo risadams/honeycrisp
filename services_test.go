@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"testing"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -123,3 +125,98 @@ type fakeWindow struct {
 }
 
 func (f fakeWindow) Name() string { return f.name }
+
+// fromPlayer is a call as it would arrive from the Apple Music page itself.
+func fromPlayer() context.Context {
+	return context.WithValue(context.Background(), application.WindowKey, application.Window(fakeWindow{name: winPlayer}))
+}
+
+// The Apple Music page is not Honeycrisp's own, so it may not drive the app, least of all
+// change the listener's favorites.
+func TestThePlayerPageCannotUseTheLibrary(t *testing.T) {
+	p := &Player{desk: newDesk(flags{}, nil, nil)}
+	ctx := fromPlayer()
+	calls := map[string]func() error{
+		"Playlists":      func() error { _, err := p.Playlists(ctx); return err },
+		"Tracks":         func() error { _, err := p.Tracks(ctx, engine.KindAlbum, "1"); return err },
+		"Count":          func() error { _, err := p.Count(ctx, engine.KindAlbum, "1"); return err },
+		"PlayItem":       func() error { return p.PlayItem(ctx, engine.KindAlbum, "1", -1, OrderKeep, "") },
+		"Discover":       func() error { _, err := p.Discover(ctx); return err },
+		"Favorites":      func() error { _, err := p.Favorites(ctx, []engine.TrackRef{{ID: "1"}}); return err },
+		"SetFavorite":    func() error { _, err := p.SetFavorite(ctx, "1", "1", true); return err },
+		"ToggleFavorite": func() error { _, err := p.ToggleFavorite(ctx); return err },
+	}
+	for name, call := range calls {
+		if err := call(); !errors.Is(err, errNotAllowed) {
+			t.Errorf("%s from the player page: %v, want it turned away", name, err)
+		}
+	}
+}
+
+func TestPlayItemChecksWhatItIsAsked(t *testing.T) {
+	p := &Player{desk: newDesk(flags{}, nil, nil)}
+	ctx := context.Background()
+	for _, c := range []struct {
+		kind, id, order string
+		want            error
+	}{
+		{"artists", "1", OrderKeep, errNotPlayable},
+		{"", "1", OrderKeep, errNotPlayable},
+		{engine.KindAlbum, "1", "backwards", errNotAnOrder},
+	} {
+		if err := p.PlayItem(ctx, c.kind, c.id, -1, c.order, ""); !errors.Is(err, c.want) {
+			t.Errorf("PlayItem(%q, %q, order %q) = %v, want %v", c.kind, c.id, c.order, err, c.want)
+		}
+	}
+	if err := p.PlayItem(ctx, engine.KindPlaylist, "pl/../x", -1, OrderShuffle, ""); err == nil {
+		t.Error("PlayItem took an id that is not an id")
+	}
+}
+
+// A station makes its songs up as it goes, so there is nothing to list or count.
+func TestAStationCannotBeListed(t *testing.T) {
+	p := &Player{desk: newDesk(flags{}, nil, nil)}
+	ctx := context.Background()
+	if _, err := p.Tracks(ctx, engine.KindStation, "ra.123"); !errors.Is(err, errNotListable) {
+		t.Errorf("Tracks of a station: %v, want %v", err, errNotListable)
+	}
+	if n, err := p.Count(ctx, engine.KindStation, "ra.123"); !errors.Is(err, errNotListable) || n != -1 {
+		t.Errorf("Count of a station = %d, %v, want -1 and %v", n, err, errNotListable)
+	}
+}
+
+// With nothing worth asking about, the page is not asked.
+func TestFavoritesDropsWhatIsNotAnID(t *testing.T) {
+	p := &Player{desk: newDesk(flags{}, nil, nil)}
+	got, err := p.Favorites(context.Background(), []engine.TrackRef{{ID: ""}, {ID: "a b"}, {ID: "1", CatalogID: "x?y"}})
+	if err != nil || len(got) != 0 {
+		t.Errorf("Favorites = %v, %v, want nothing and no error", got, err)
+	}
+}
+
+func TestSetFavoriteChecksItsIDs(t *testing.T) {
+	p := &Player{desk: newDesk(flags{}, nil, nil)}
+	ctx := context.Background()
+	if _, err := p.SetFavorite(ctx, "a b", "", true); err == nil {
+		t.Error("SetFavorite took a song id that is not an id")
+	}
+	if _, err := p.SetFavorite(ctx, "i.abc", "1/2", true); err == nil {
+		t.Error("SetFavorite took a catalogue id that is not an id")
+	}
+	if _, err := p.ToggleFavorite(ctx); err == nil {
+		t.Error("ToggleFavorite did something with nothing playing")
+	}
+}
+
+func TestAddedPattern(t *testing.T) {
+	for _, v := range []string{"2024-03-09T18:20:00Z", "2019-11-30", "2024-03-09T18:20:00.123Z"} {
+		if !addedPattern.MatchString(v) {
+			t.Errorf("%q was not taken as a date", v)
+		}
+	}
+	for _, v := range []string{"", "yesterday", "2024-03-09<script>", "2024-3-9"} {
+		if addedPattern.MatchString(v) {
+			t.Errorf("%q was taken as a date", v)
+		}
+	}
+}

@@ -126,3 +126,20 @@ func TestAnOlderFileKeepsDefaultsForWhatItLacks(t *testing.T) {
 		t.Errorf("missing fields lost their defaults: %+v", got)
 	}
 }
+
+// The favorite button came after the others. A file that lists the older buttons must not
+// switch it off.
+func TestAnOlderFileKeepsTheDefaultForANewButton(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(path, []byte(`{"buttons":{"previous":true,"play":true,"next":false,"copyLink":true}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := Open(path)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	got := s.Get().Buttons
+	if want := (Buttons{Previous: true, Play: true, Next: false, CopyLink: true, Favorite: true}); got != want {
+		t.Errorf("buttons = %+v, want %+v", got, want)
+	}
+}
