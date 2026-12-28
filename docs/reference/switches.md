@@ -13,7 +13,13 @@ Honeycrisp needs no switches in normal use. These are for trying it without an a
 | `--selftest` | Start up, drive the interface through a muted preview, report and exit |
 | `--selftest-pause 5s` | How long the self-test holds still at each point worth a screenshot |
 
-Give them to the program that `run.ps1` builds:
+Give them to the program. If you installed Honeycrisp:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Honeycrisp\honeycrisp.exe" --preview
+```
+
+If you built it from source:
 
 ```powershell
 .\bin\honeycrisp.exe --preview

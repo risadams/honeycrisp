@@ -4,8 +4,8 @@ Honeycrisp is at version 0.1.0, a first pass. Here's what it leaves out, so you 
 
 ## Getting and running it
 
-- **No installer.** You build it from source. See [Getting it](../getting-it.md).
-- **No automatic update.** To get a newer version you fetch the source and build again.
+- **No automatic update.** To get a newer version you download its installer and run it. See [Getting it](../getting-it.md).
+- **No build for Arm.** The installer is for 64-bit Intel and AMD PCs.
 - **Windows 11 only.** It's the only version Honeycrisp has been run on.
 - **No playing offline.** It plays through Apple's web player, which needs the network.
 

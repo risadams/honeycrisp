@@ -31,7 +31,22 @@ and what hasn't.
 
 ## Quick start
 
-There's no installer in 0.1.0. You build Honeycrisp from source, which needs:
+Download
+[honeycrisp-amd64-installer.exe](https://github.com/risadams/honeycrisp/releases/latest/download/honeycrisp-amd64-installer.exe)
+from the [newest release](https://github.com/risadams/honeycrisp/releases/latest) and run it.
+It needs Windows 11 on a 64-bit Intel or AMD PC, and it installs for your account only, with
+no administrator prompt.
+
+The installer isn't signed, so Windows stops it with "Windows protected your PC". Choose
+**More info**, then **Run anyway**. The release's page gives the SHA-256 of each file, if
+you'd like to check your download first.
+
+An apple appears by the clock, and the taskbar says "Sign in to Apple Music". Click it, then
+choose **Sign in**. To stop Honeycrisp, right-click the apple and choose **Quit Honeycrisp**.
+
+### Building it from source
+
+You need:
 
 - Windows 11, the only version it's been run on. The WebView2 runtime it uses comes with
   Windows 11.
@@ -52,9 +67,7 @@ cd honeycrisp
 ```
 
 The script installs the frontend's packages, builds the release version as
-`bin\honeycrisp.exe`, starts it and ends. An apple appears by the clock, and the taskbar says
-"Sign in to Apple Music". Click it, then choose **Sign in**. To stop Honeycrisp, right-click
-the apple and choose **Quit Honeycrisp**.
+`bin\honeycrisp.exe`, starts it and ends.
 
 If PowerShell refuses to run scripts on your machine, start it this way:
 
@@ -217,6 +230,45 @@ To redraw the icons after you change `branding/icons.mjs` (needs
 wails3 task icons
 ```
 
+### Making the installer
+
+`.\package.ps1` runs the Go tests, makes the release build and packs it into an installer. It
+needs [NSIS](https://nsis.sourceforge.io/Download) 3 as well as the tools above
+(`winget install NSIS.NSIS`). Both files land in `bin\release`, a folder of their own, so a
+Honeycrisp that's running from `bin\` keeps running:
+
+| File | What it is |
+| :--- | :--- |
+| `honeycrisp.exe` | The app on its own |
+| `honeycrisp-amd64-installer.exe` | The installer, with the app inside |
+
+The installer installs for one account, with no administrator prompt:
+
+- The app goes into `%LOCALAPPDATA%\Programs\Honeycrisp`, with a shortcut in the Start menu.
+- Its last page offers to start Honeycrisp.
+- Running a newer installer is the upgrade. It asks a Honeycrisp that's running to quit, then
+  replaces it. Settings and the sign-in stay.
+- `/S` installs without the wizard, and `/D=C:\some\folder` picks the folder. `/D` goes last,
+  without quotes.
+
+Uninstalling takes away the app, the shortcut and the Start with Windows entry. It asks before
+it removes your settings and your Apple Music sign-in, and a silent uninstall
+(`uninstall.exe /S`) keeps them.
+
+To sign what it builds, set `HONEYCRISP_SIGN_SHA1` to the SHA-1 thumbprint of a code signing
+certificate that `signtool` can reach. The app, the uninstaller and the installer are then
+signed as they're packed, and the build stops if signing fails. Without the variable nothing
+is signed, and Windows warns whoever downloads the installer.
+
+The version number is `version` in `build\config.yml`. To change it:
+
+1. Change it in `build\config.yml`.
+2. Run `wails3 task common:update:build-assets`, which copies it into the three files Wails
+   writes. The task also adds `build\darwin`, `build\ios` and `build\linux`. Delete those.
+3. Change `version` in `main.go` to match.
+
+`package.ps1` stops before it builds anything if those files disagree.
+
 ## Where it stands
 
 As of 0.1.0, the end-to-end test covers startup, search, preview playback, the bar's place on
@@ -229,7 +281,9 @@ that needs an account has been: the playlist grid, the favorites list, adding an
 favorite, your station and Apple Music's picks, and lyrics. Neither have dragging the bar,
 scrolling over it for volume, and the panel closing when you click elsewhere.
 
-There's no installer and no automatic update.
+The installer has been run in Windows Sandbox and nowhere else: through its pages and
+silently, installing, upgrading over a running copy and uninstalling. It isn't signed. There's
+no automatic update.
 
 ## License
 

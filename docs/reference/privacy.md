@@ -22,7 +22,7 @@ Honeycrisp listens to that one window only, and only while its page is `https://
 | Log | `%LOCALAPPDATA%\Honeycrisp\honeycrisp.log` | What the app did, with error codes. It starts afresh once it passes a megabyte |
 | Your Apple Music sign-in | `%LOCALAPPDATA%\Honeycrisp\WebView2` | Held by WebView2, the part of Windows that shows Apple's page. The same folder holds small things the panel remembers, such as the tab you used last |
 
-To remove all of it, untick **Start with Windows** if you ticked it, quit Honeycrisp, and delete the two `Honeycrisp` folders.
+Uninstalling Honeycrisp offers to remove all of it. To do it by hand, untick **Start with Windows** if you ticked it, quit Honeycrisp, and delete the two `Honeycrisp` folders.
 
 > [!WARNING]
 > A log made with `--verbose` also holds what the Apple Music page reports, which can name songs. The ordinary log keeps to codes.
