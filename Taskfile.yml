@@ -2,7 +2,9 @@ version: '3'
 
 vars:
   APP_NAME: "honeycrisp"
-  BIN_DIR: "bin"
+  # Where builds go. package.ps1 names another folder, so that packaging a release never
+  # replaces the build a running Honeycrisp was started from.
+  BIN_DIR: '{{.BIN_DIR | default "bin"}}'
   PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
   VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
 

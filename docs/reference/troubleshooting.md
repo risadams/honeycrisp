@@ -4,13 +4,19 @@ Find what you're seeing below. Each one has a likely cause and something to try.
 
 ## Starting up
 
-**PowerShell won't run the script.** Your machine blocks scripts. Start it this way instead:
+**Windows stops the installer with "Windows protected your PC".** Windows does this with a program it hasn't seen much of. Choose **More info**, then **Run anyway**.
+
+**The installer says Honeycrisp couldn't be replaced.** The copy that's running didn't quit in time. Right-click the apple, choose **Quit Honeycrisp**, and run the installer again.
+
+**The installer says it can't be installed on the current Windows architecture.** Your PC has an Arm processor, and there's no build for Arm.
+
+**PowerShell won't run the build script.** Your machine blocks scripts. Start it this way instead:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\run.ps1
 ```
 
-**The script says a tool was not found on the PATH.** It needs Go, Node.js and the Wails 3 command line. [Getting it](../getting-it.md) lists the versions.
+**The build script says a tool was not found on the PATH.** It needs Go, Node.js and the Wails 3 command line. [Getting it](../getting-it.md) lists the versions.
 
 **The panel says "Starting Apple Music" and stays that way.** The Apple Music page hasn't answered. After twenty seconds the panel says "Still trying to reach Apple Music. Check your connection; Honeycrisp will keep trying." It does: it loads the page again every 45 seconds until it gets an answer.
 

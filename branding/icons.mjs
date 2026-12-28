@@ -13,6 +13,11 @@
 //   tray/STATE-THEME.png The 32 px frame on its own.
 //   svg/*.svg            Vector masters.
 //
+// One more file goes straight to where it is used:
+//
+//   build/windows/nsis/sidebar.bmp   The picture down the left of the installer's first and
+//                                    last pages.
+//
 // The mark is drawn three ways, because one drawing does not survive every size:
 //   full   48 px and up: ink bleed, blush, four round bars.
 //   small  16 to 40 px: no bleed, a larger apple, three bars set on that size's pixel grid.
@@ -133,6 +138,19 @@ export function tray(size, state, { on = TRAY.light.on, leaf = TRAY.light.leaf, 
   );
 }
 
+// NSIS wants the installer's side picture as a 164 by 314 bitmap with no transparency. On a
+// display scaled above 100% it stretches the bitmap, so the drawing is kept to flat shapes.
+export const SIDEBAR = { width: 164, height: 314, mark: 104, top: 96 };
+
+/** The installer's side picture: the mark on paper. In a 164 by 314 box, not a 64 unit one. */
+export function sidebar() {
+  const k = SIDEBAR.mark / 64;
+  return (
+    `<rect width="${SIDEBAR.width}" height="${SIDEBAR.height}" ${fill(INK.paper)}></rect>` +
+    `<g transform="translate(${n((SIDEBAR.width - SIDEBAR.mark) / 2)} ${SIDEBAR.top}) scale(${n(k)})">${full()}</g>`
+  );
+}
+
 /** The right app icon drawing for a pixel size. */
 export const appIcon = (size) => (size >= 48 ? full() : small(size));
 
@@ -202,6 +220,16 @@ function build() {
     if (fs.existsSync(out('..', 'build', 'windows'))) {
       fs.copyFileSync(out('appicon.png'), out('..', 'build', 'appicon.png'));
       fs.copyFileSync(out('icon.ico'), out('..', 'build', 'windows', 'icon.ico'));
+    }
+
+    // The installer's side picture, drawn four times over and averaged down like the icons.
+    // BMP3 is the plain 24 bit kind NSIS reads.
+    const nsis = out('..', 'build', 'windows', 'nsis');
+    if (fs.existsSync(nsis)) {
+      const { width, height } = SIDEBAR;
+      const src = path.join(tmp, 'sidebar.svg');
+      fs.writeFileSync(src, `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 4}" height="${height * 4}" viewBox="0 0 ${width} ${height}">${sidebar()}</svg>\n`);
+      magick(src, '-filter', 'Box', '-resize', `${width}x${height}!`, '-background', INK.paper, '-alpha', 'remove', '-alpha', 'off', '-strip', `BMP3:${path.join(nsis, 'sidebar.bmp')}`);
     }
 
     fs.writeFileSync(out('svg', 'appicon.svg'), svg(full()));

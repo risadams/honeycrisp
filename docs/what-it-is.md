@@ -24,16 +24,15 @@ Honeycrisp plays through Apple's own web player, which it keeps out of sight. Yo
 
 ## What you need
 
-- Windows 11, the only version it's been run on.
+- Windows 11 on a 64-bit Intel or AMD PC. It's the only version Honeycrisp has been run on.
 - An Apple Music subscription, for whole songs and for your library. Without one you can still try it with 30-second previews.
-- A few tools to build it. Version 0.1.0 is a first pass and has no installer.
 
 > [!NOTE]
 > Honeycrisp is an independent project. Apple Music is a trademark of Apple Inc., and Honeycrisp is not affiliated with Apple or endorsed by it.
 
 ## Where to go next
 
-- [Getting it](getting-it.md): build it and start it.
+- [Getting it](getting-it.md): install it and start it.
 - [Signing in](signing-in.md): once, on Apple's page.
 - [A tour](tour.md): the bar, the panel, Settings and the tray icon.
 - [What it doesn't do](reference/limits.md): the honest list.
