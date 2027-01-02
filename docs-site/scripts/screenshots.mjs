@@ -5,7 +5,7 @@
 //   wails3 build         in the repository, once, and again when the frontend has changed
 //   npm run screenshots  in docs-site/, or with names after it, for some of them
 //
-// It needs Edge or Chrome. No window opens, the app itself isn't started, and nobody signs in:
+// It needs Chrome or Edge. No window opens, the app itself isn't started, and nobody signs in:
 // the built pages are served to a headless browser, and a stand-in answers what they ask Go for.
 // Numbers on a picture are drawn here, at the place of the thing they name, so they stay right
 // when the layout moves. The list under the picture in the docs has to match them.
@@ -19,7 +19,6 @@ import { serve } from './sample.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const out = path.join(root, 'docs', 'img');
 const wanted = process.argv.slice(2);
-const channel = process.env.PICTURES_BROWSER || (process.platform === 'win32' ? 'msedge' : 'chrome');
 // Pictures are one and a half times the size they're shown at, so they stay sharp on most screens.
 const scale = 1.5;
 
@@ -50,6 +49,22 @@ function drawPins({ pins, dark }) {
     ].join(';');
     document.body.append(pin);
   });
+}
+
+// Chrome comes first, even on Windows, where Edge is always there. Edge tells Windows about its
+// tabs, headless or not, and Windows keeps them after Edge has closed: every page opened here
+// would stay in Alt+Tab as a blank window called Honeycrisp until Explorer restarts.
+async function launch() {
+  const chosen = process.env.PICTURES_BROWSER;
+  if (chosen || process.platform !== 'win32') {
+    return chromium.launch({ channel: chosen || 'chrome' });
+  }
+  try {
+    return await chromium.launch({ channel: 'chrome' });
+  } catch (err) {
+    console.warn(`Chrome did not start, so this uses Edge, which may leave blank windows in Alt+Tab. (${err.message.split('\n')[0]})`);
+    return chromium.launch({ channel: 'msedge' });
+  }
 }
 
 async function take(browser, site, theme) {
@@ -234,7 +249,7 @@ for (const name of ['playing', 'paused', 'signedout']) {
 }
 
 const site = await serve(root);
-const browser = await chromium.launch({ channel });
+const browser = await launch();
 try {
   await take(browser, site.url, 'light');
   await take(browser, site.url, 'dark');

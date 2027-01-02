@@ -50,8 +50,8 @@ npm run screenshots -- panel lyrics
 ```
 
 The first takes all of them, in both themes. The second takes only the ones named. It needs
-Edge or Chrome, and the app's pages built once (`wails3 build` in the repository, or
-`.\run.ps1`). No window opens and the app isn't started.
+Chrome or Edge (Edge leaves blank windows in Alt+Tab), and the app's pages built once
+(`wails3 build` in the repository, or `.\run.ps1`). No window opens and the app isn't started.
 
 A page writes a picture twice, once for each theme:
 
